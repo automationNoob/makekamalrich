@@ -36,6 +36,22 @@
   const backBtn = document.getElementById("sheet-back");
   const paySummary = document.getElementById("pay-summary");
   const payInputs = Array.from(document.querySelectorAll(".pay-way-input"));
+  const payLinks = document.getElementById("pay-links");
+
+  const PAY_LINKS = {
+    Bourbon: {
+      label: "Bourbon at Ohio Liquor",
+      url: "https://www.ohlq.com/liquor/whiskey?productsubtype=bourbon&producttype=american&sizes=750-ml",
+    },
+    "Steak dinner": {
+      label: "Longhorn gift card on Amazon",
+      url: "https://www.amazon.com/Longhorn-Steakhouse-eGift-Card-Standard/dp/B0FMYLMDKB?crid=1LTY4UEE0MDE9&dib=eyJ2IjoiMSJ9.cYBzfwRxDb7GJN8ZDTzdIdsjfTK6eku0OW-rZfDOOsqvU_Va5WeRw0Z_IWJHkSZaKyoIBtu_XyzS9GKwb5kmVFDtWkgp2XjYEdKvVauC1DgB4e_0TGf74sUnUc7hi6Hxxnldg1wW7ZsAXIYtMzypbJazWo_R6H0csuKKjVyMVkkUrvodazs_t510W82KRX1ZpCod-1qSgeiX7OztpMK4Rhg4zxYs7_8G_XxV9nfAdhnWl2OaUUfDbsiVv34tf5lnXJ_7uMQfaLLa3PU52x1ZaAvoY9-tjGy9lLiNVMfmcV8.QVm8CSgO8sDPliqZMe2UqgYUJCElcjMU5k_gvwO4Ka0&dib_tag=se&keywords=longhorn&qid=1796945704&sprefix=longhorn%2Caps%2C201&sr=8-8",
+    },
+    "Hard cash": {
+      label: "Cash gift card on Amazon",
+      url: "https://www.amazon.com/Amazon-eGift-Card-Merry-Christmas/dp/B0FLDP1GQQ?crid=3NDYLKRM9FHFL&dib=eyJ2IjoiMSJ9.lMzKvFbFMLRUaX232COoVHKjeMlwQRJDFkdnWRnUwPD5t72xf-72hLXBXF6XgEJDHK4LHuSjPk8I1n7bJMD5Wab8TIl0XT7rFQYwQzplZS2ORdn07UaHJZ7e1FIlB6KH1IN7XIlBP4ogmvrF2uWMaD5cUTNOdLbpL-I0UaOYACZ5MCSW51rzSt2bhQHFFf61LrJYzni2j7BbargSFBAqCCCee8s4M2cjiqz_Rl4sxk9PCDm6L3j1l3M_jh16k0_f1VduRet87-nfwalcb7Y11UbFid2O7rltULjugAYL4lY.2-5VnO_5ec0tosCloyvXn0uLD5JsYdeJPvOUqiwCAks&dib_tag=se&keywords=amazon+gift+cards+digital&qid=1796945726&sprefix=amazon+%2Ccaps%2C213&sr=8-1",
+    },
+  };
 
   const EMAIL = "makekamalrich@gmail.com";
 
@@ -114,16 +130,43 @@
       "&body=" + encodeURIComponent(body);
   }
 
+  function renderPayLinks() {
+    payLinks.textContent = "";
+    const ways = chosenWays();
+    ways.forEach((way) => {
+      const info = PAY_LINKS[way];
+      if (!info) return;
+      const li = document.createElement("li");
+      const link = document.createElement("a");
+      link.className = "pay-link";
+      link.href = info.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      const label = document.createElement("span");
+      label.textContent = info.label;
+      const arrow = document.createElement("span");
+      arrow.className = "pay-link-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "\u2197";
+      link.append(label, arrow);
+      li.append(link);
+      payLinks.append(li);
+    });
+    payLinks.hidden = ways.length === 0;
+  }
+
   function updatePaySummary() {
     const ways = chosenWays().map((way) => way.toLowerCase());
     if (ways.length === 0) {
       paySummary.textContent = "Nothing picked yet. Any of the three works.";
     } else if (ways.length === 1) {
-      paySummary.textContent = "Settling with " + ways[0] + ".";
+      paySummary.textContent = "Settling with " + ways[0] + ". Order it below, then tap Done.";
     } else {
       paySummary.textContent =
-        "Settling with " + ways.slice(0, -1).join(", ") + " and " + ways[ways.length - 1] + ".";
+        "Settling with " + ways.slice(0, -1).join(", ") + " and " + ways[ways.length - 1] +
+        ". Order it below, then tap Done.";
     }
+    renderPayLinks();
     setSendLink(settledTotal === null ? totals().total : settledTotal);
   }
 
