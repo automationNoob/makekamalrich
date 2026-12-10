@@ -60,7 +60,9 @@
 
   const EMAIL = "makekamalrich@gmail.com";
 
-  let state = { lines: {}, name: "" };
+  const FLAT_FEE = 50;
+
+  let state = { lines: {}, name: "", extras: [] };
   let settledTotal = null;
   let billActive = false;
 
@@ -70,6 +72,13 @@
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (saved && typeof saved === "object") {
+        if (Array.isArray(saved.extras)) {
+          saved.extras.forEach((extra) => {
+            if (!extra || typeof extra.id !== "string" || typeof extra.name !== "string") return;
+            registerExtra(extra.id, extra.name);
+            state.extras.push({ id: extra.id, name: items.get(extra.id).name });
+          });
+        }
         if (saved.lines && typeof saved.lines === "object") {
           Object.keys(saved.lines).forEach((id) => {
             const qty = Number(saved.lines[id]);
@@ -107,8 +116,26 @@
 
   function removeLine(id) {
     const qty = state.lines[id] || 0;
-    if (qty <= 1) delete state.lines[id];
-    else state.lines[id] = qty - 1;
+    if (qty <= 1) {
+      delete state.lines[id];
+      state.extras = state.extras.filter((extra) => extra.id !== id);
+    } else {
+      state.lines[id] = qty - 1;
+    }
+  }
+
+  function registerExtra(id, name) {
+    const clean = (name || "").trim().slice(0, 80) || "Something not on the list";
+    items.set(id, { name: clean, price: FLAT_FEE });
+    return clean;
+  }
+
+  function addExtra(name) {
+    const id = "x-" + Math.random().toString(36).slice(2, 8);
+    const clean = registerExtra(id, name);
+    state.extras.push({ id, name: clean });
+    addLine(id);
+    return id;
   }
 
   function addLine(id) {
@@ -324,7 +351,8 @@
   }
 
   function encodeBill() {
-    const json = JSON.stringify({ n: state.name.trim(), l: state.lines });
+    const extras = state.extras.filter((extra) => state.lines[extra.id]);
+    const json = JSON.stringify({ n: state.name.trim(), l: state.lines, x: extras });
     let binary = "";
     new TextEncoder().encode(json).forEach((byte) => {
       binary += String.fromCharCode(byte);
@@ -351,6 +379,15 @@
       return false;
     }
     if (!bill || typeof bill !== "object" || !bill.l || typeof bill.l !== "object") return false;
+
+    if (Array.isArray(bill.x)) {
+      bill.x.forEach((extra) => {
+        if (!extra || typeof extra.id !== "string") return;
+        const label = typeof extra.name === "string" ? extra.name : extra.n;
+        if (typeof label !== "string") return;
+        state.extras.push({ id: extra.id, name: registerExtra(extra.id, label) });
+      });
+    }
 
     const lines = {};
     Object.keys(bill.l).forEach((id) => {
@@ -407,7 +444,7 @@
   });
 
   fallbackAdd.addEventListener("click", () => {
-    addLine("x-flat");
+    addExtra(searchEl.value.trim());
     save();
     render();
     searchEl.value = "";
