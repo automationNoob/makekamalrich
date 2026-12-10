@@ -91,7 +91,7 @@
   }
 
   function billedName() {
-    return state.name.trim() || "a colleague";
+    return state.name.trim() || "no one in particular";
   }
 
   function render() {
