@@ -12,7 +12,7 @@
 <meta property="og:description" content="Every interruption now has a listed rate. Pick what you did. The tab adds up.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2319613f'/%3E%3Cpath d='M10 8h12v16l-3-2.2-3 2.2-3-2.2L10 24z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -79,7 +79,7 @@
           <button class="row" type="button" data-item="q-gotmessage" data-name="“Did you get my message?”" data-price="12">
             <span class="row-text">
               <span class="row-name">“Did you get my message?”</span>
-              <span class="row-note">Sent four minutes ago</span>
+              <span class="row-note">Sent in Slack four minutes ago</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
             <span class="row-price">$12</span>
@@ -112,10 +112,10 @@
             <span class="row-price">$24</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="q-main" data-name="“Is it okay if I push straight to main?”" data-price="45">
+          <button class="row" type="button" data-item="q-main" data-name="“Is it okay if I merge without the pipeline?”" data-price="45">
             <span class="row-text">
-              <span class="row-name">“Is it okay if I push straight to main?”</span>
-              <span class="row-note">It is not. Ask anyway.</span>
+              <span class="row-name">“Is it okay if I merge without the pipeline?”</span>
+              <span class="row-note">GitLab says no. Ask anyway.</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
             <span class="row-price">$45</span>
@@ -130,6 +130,24 @@
             <span class="row-price">$55</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
+          <button class="row" type="button" data-item="q-approve" data-name="“Can you approve my merge request?”" data-price="14">
+            <span class="row-text">
+              <span class="row-name">“Can you approve my merge request?”</span>
+              <span class="row-note">It has two approvals already</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$14</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="q-update" data-name="“Any update on this?”" data-price="16">
+            <span class="row-text">
+              <span class="row-name">“Any update on this?”</span>
+              <span class="row-note">Posted in the thread I just updated</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$16</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
         </section>
 
         <section class="group" aria-labelledby="g-bluegreen">
@@ -139,7 +157,7 @@
           <button class="row" type="button" data-item="bg-what" data-name="“So what is blue-green again?”" data-price="30">
             <span class="row-text">
               <span class="row-name">“So what is blue-green again?”</span>
-              <span class="row-note">Asked in the channel, answered in the doc</span>
+              <span class="row-note">Asked in Slack, answered in Slack</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
             <span class="row-price">$30</span>
@@ -201,6 +219,39 @@
           </button>
         </section>
 
+        <section class="group" aria-labelledby="g-releases">
+          <div class="group-head">
+            <h2 id="g-releases">Releases</h2>
+          </div>
+          <button class="row" type="button" data-item="r-which" data-name="“Is this in this release or the next one?”" data-price="18">
+            <span class="row-text">
+              <span class="row-name">“Is this in this release or the next one?”</span>
+              <span class="row-note">Every second Thursday. Both is not an option.</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$18</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="r-squeeze" data-name="“Can we squeeze this in before Thursday?”" data-price="38">
+            <span class="row-text">
+              <span class="row-name">“Can we squeeze this in before Thursday?”</span>
+              <span class="row-note">The freeze was Monday</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$38</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="r-hotfix" data-name="A hotfix on release Thursday" data-price="48">
+            <span class="row-text">
+              <span class="row-name">A hotfix on release Thursday</span>
+              <span class="row-note">Fourth one this quarter</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$48</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+        </section>
+
         <section class="group" aria-labelledby="g-huddles">
           <div class="group-head">
             <h2 id="g-huddles">Huddles</h2>
@@ -232,9 +283,9 @@
             <span class="row-price">$95</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="h-recurring" data-name="A recurring meeting that could be a message" data-price="40">
+          <button class="row" type="button" data-item="h-recurring" data-name="A recurring meeting that could be a Slack thread" data-price="40">
             <span class="row-text">
-              <span class="row-name">A recurring meeting that could be a message</span>
+              <span class="row-name">A recurring meeting that could be a Slack thread</span>
               <span class="row-note">Weekly, until someone says something</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
@@ -319,6 +370,15 @@
             <span class="row-price">$20</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
+          <button class="row" type="button" data-item="au-gitlab" data-name="A GitLab pipeline that fails on the deploy stage only" data-price="30">
+            <span class="row-text">
+              <span class="row-name">A GitLab pipeline that fails on the deploy stage only</span>
+              <span class="row-note">Green in every job before it</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$30</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
         </section>
 
         <section class="group" aria-labelledby="g-crimes">
@@ -352,13 +412,22 @@
             <span class="row-price">$28</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="s-doc" data-name="Editing the document while I read it" data-price="24">
+          <button class="row" type="button" data-item="s-dm" data-name="The answer you needed, sent by DM" data-price="12">
             <span class="row-text">
-              <span class="row-name">Editing the document while I read it</span>
-              <span class="row-note">The cursor moved. I saw it.</span>
+              <span class="row-name">The answer you needed, sent by DM</span>
+              <span class="row-note">It was in the thread all along</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$24</span>
+            <span class="row-price">$12</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="s-here" data-name="“@here” at 5:58 on a Friday" data-price="35">
+            <span class="row-text">
+              <span class="row-name">“@here” at 5:58 on a Friday</span>
+              <span class="row-note">The release went out, then this</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$35</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
         </section>
@@ -421,15 +490,46 @@
   <div class="sheet-step" id="sheet-send" hidden>
     <h2 id="send-title">Send the payment</h2>
     <p class="sheet-amount" id="send-amount">$0</p>
-    <a class="pay-address" id="pay-address" href="mailto:makekamalrich@gmail.com">makekamalrich@gmail.com</a>
-    <p class="sheet-note">Bourbon, a steak dinner or straight hard cash. Pick one.</p>
+    <figure class="pay-visual">
+      <img src="pay.jpg" width="1248" height="832" alt="A glass of bourbon, a plate with a steak, and a stack of cash on a dark table">
+      <figcaption class="pay-caption">Any of the three. A mix is fine.</figcaption>
+    </figure>
+    <fieldset class="pay-ways">
+      <legend class="pay-label">Settling with</legend>
+      <label class="pay-way">
+        <input class="pay-way-input" type="checkbox" name="pay-way" value="Bourbon">
+        <span class="pay-way-text">
+          <span class="pay-way-name">Bourbon</span>
+          <span class="pay-way-note">The good bottle</span>
+        </span>
+      </label>
+      <label class="pay-way">
+        <input class="pay-way-input" type="checkbox" name="pay-way" value="Steak dinner">
+        <span class="pay-way-text">
+          <span class="pay-way-name">Steak dinner</span>
+          <span class="pay-way-note">Medium rare, your call</span>
+        </span>
+      </label>
+      <label class="pay-way">
+        <input class="pay-way-input" type="checkbox" name="pay-way" value="Hard cash">
+        <span class="pay-way-text">
+          <span class="pay-way-name">Hard cash</span>
+          <span class="pay-way-note">Notes, counted twice</span>
+        </span>
+      </label>
+    </fieldset>
+    <p class="sheet-note" id="pay-summary">Nothing picked yet. Any of the three works.</p>
+    <div class="pay-send">
+      <a class="pay-address" id="pay-address" href="mailto:makekamalrich@gmail.com">makekamalrich@gmail.com</a>
+      <button class="btn btn-quiet btn-small" type="button" id="copy-address">Copy</button>
+    </div>
     <div class="sheet-actions">
-      <button class="btn btn-quiet" type="button" id="copy-address">Copy address</button>
+      <button class="btn btn-quiet" type="button" id="sheet-back">Back</button>
       <button class="btn btn-primary" type="button" id="sheet-close">Done</button>
     </div>
   </div>
 </dialog>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

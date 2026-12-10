@@ -68,7 +68,7 @@ body {
 }
 
 .wrap {
-  max-width: 1120px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 0 32px;
 }
@@ -113,7 +113,7 @@ button { font: inherit; color: inherit; }
 /* ---------- intro ---------- */
 .intro {
   max-width: 640px;
-  padding: 0 0 64px;
+  padding: 0 0 48px;
 }
 
 .intro h1 {
@@ -144,15 +144,31 @@ button { font: inherit; color: inherit; }
 /* ---------- layout ---------- */
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 348px;
-  gap: 64px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 56px;
   align-items: start;
   padding-top: 64px;
   padding-bottom: 96px;
 }
 
 /* ---------- menu ---------- */
-.group + .group { margin-top: 44px; }
+.group + .group { margin-top: 36px; }
+
+/* two columns of prices once there is room, so the whole list fits on one screen or two */
+@media (min-width: 1280px) {
+  .menu {
+    column-count: 2;
+    column-gap: 52px;
+  }
+
+  .group {
+    break-inside: avoid;
+  }
+
+  .row-name { font-size: 15px; }
+
+  .leader { min-width: 12px; }
+}
 
 .group-head {
   display: flex;
@@ -172,11 +188,11 @@ button { font: inherit; color: inherit; }
 .row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   width: calc(100% + 24px);
   margin: 0 -12px;
-  padding: 14px 12px;
-  min-height: 60px;
+  padding: 12px;
+  min-height: 54px;
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
@@ -539,6 +555,8 @@ button { font: inherit; color: inherit; }
   background: var(--card);
   color: var(--ink);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
 }
 
 .sheet::backdrop {
@@ -591,6 +609,102 @@ button { font: inherit; color: inherit; }
 }
 
 .pay-address:hover { color: var(--ink); }
+
+.pay-visual { margin: 18px 0 0; }
+
+.pay-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--hover);
+}
+
+.pay-caption {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.pay-ways {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.pay-label {
+  padding: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.pay-way {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 10px 14px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: border-color 120ms var(--ease), background-color 120ms var(--ease);
+}
+
+.pay-way:hover { background: var(--hover); }
+
+.pay-way:has(.pay-way-input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.pay-way-input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.pay-way-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.pay-way-name {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.pay-way-note {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.pay-send {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.pay-send .pay-address {
+  margin-top: 0;
+  font-size: 15px;
+}
+
+.btn-small {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
 
 .sheet[open] {
   animation: sheet-in 180ms var(--ease);
@@ -658,9 +772,12 @@ button { font: inherit; color: inherit; }
   .row {
     width: calc(100% + 16px);
     margin: 0 -8px;
-    padding: 14px 8px;
+    padding: 11px 8px;
+    min-height: 52px;
     gap: 10px;
   }
+
+  .group + .group { margin-top: 28px; }
 
   .row-name { font-size: 15px; }
   .row-note { font-size: 12.5px; }

@@ -33,6 +33,9 @@
   const sendAmount = document.getElementById("send-amount");
   const sendLink = document.getElementById("pay-address");
   const copyBtn = document.getElementById("copy-address");
+  const backBtn = document.getElementById("sheet-back");
+  const paySummary = document.getElementById("pay-summary");
+  const payInputs = Array.from(document.querySelectorAll(".pay-way-input"));
 
   const EMAIL = "makekamalrich@gmail.com";
 
@@ -92,6 +95,36 @@
 
   function billedName() {
     return state.name.trim() || "no one in particular";
+  }
+
+  function chosenWays() {
+    return payInputs.filter((input) => input.checked).map((input) => input.value);
+  }
+
+  function setSendLink(total) {
+    const ways = chosenWays();
+    const body = [
+      "Work tab total: " + money(total),
+      "Billed to: " + (state.name.trim() || "unnamed"),
+      "Settling with: " + (ways.length ? ways.join(", ") : "not decided yet"),
+    ].join("\n");
+    sendLink.href =
+      "mailto:" + EMAIL +
+      "?subject=" + encodeURIComponent("Kamal's work tab") +
+      "&body=" + encodeURIComponent(body);
+  }
+
+  function updatePaySummary() {
+    const ways = chosenWays().map((way) => way.toLowerCase());
+    if (ways.length === 0) {
+      paySummary.textContent = "Nothing picked yet. Any of the three works.";
+    } else if (ways.length === 1) {
+      paySummary.textContent = "Settling with " + ways[0] + ".";
+    } else {
+      paySummary.textContent =
+        "Settling with " + ways.slice(0, -1).join(", ") + " and " + ways[ways.length - 1] + ".";
+    }
+    setSendLink(settledTotal === null ? totals().total : settledTotal);
   }
 
   function render() {
@@ -211,26 +244,33 @@
   payBtn.addEventListener("click", () => {
     settledTotal = totals().total;
     sendAmount.textContent = money(settledTotal);
-    sendLink.href =
-      "mailto:" + EMAIL +
-      "?subject=" + encodeURIComponent("Kamal's work tab") +
-      "&body=" + encodeURIComponent("Work tab total: " + money(settledTotal));
-    copyBtn.textContent = "Copy address";
+    copyBtn.textContent = "Copy";
+    updatePaySummary();
     confirmStep.hidden = true;
     sendStep.hidden = false;
+    sendStep.scrollTop = 0;
     dialog.setAttribute("aria-labelledby", "send-title");
     closeBtn.focus();
   });
+
+  backBtn.addEventListener("click", () => {
+    sendStep.hidden = true;
+    confirmStep.hidden = false;
+    dialog.setAttribute("aria-labelledby", "settle-title");
+    payBtn.focus();
+  });
+
+  payInputs.forEach((input) => input.addEventListener("change", updatePaySummary));
 
   copyBtn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(EMAIL);
       copyBtn.textContent = "Copied";
     } catch (err) {
-      copyBtn.textContent = "Select the address";
+      copyBtn.textContent = "Select it";
     }
     setTimeout(() => {
-      copyBtn.textContent = "Copy address";
+      copyBtn.textContent = "Copy";
     }, 2000);
   });
 
@@ -243,6 +283,10 @@
       settledTotal = null;
       render();
     }
+    payInputs.forEach((input) => {
+      input.checked = false;
+    });
+    updatePaySummary();
   });
 
   load();
