@@ -21,6 +21,11 @@
   const clearBtn = document.getElementById("clear-tab");
   const bar = document.getElementById("tab-bar");
   const barTotal = document.getElementById("tab-bar-total");
+  const shareBtn = document.getElementById("share-tab");
+  const shareUrl = document.getElementById("share-url");
+  const billBanner = document.getElementById("bill-banner");
+  const billName = document.getElementById("bill-name");
+  const billTotalEl = document.getElementById("bill-total");
 
   const dialog = document.getElementById("settle-dialog");
   const confirmStep = document.getElementById("sheet-confirm");
@@ -57,6 +62,7 @@
 
   let state = { lines: {}, name: "" };
   let settledTotal = null;
+  let billActive = false;
 
   function load() {
     try {
@@ -234,6 +240,8 @@
     clearBtn.hidden = count === 0;
     barTotal.textContent = money(total);
     bar.hidden = total === 0;
+    shareBtn.hidden = count === 0;
+    if (billActive) billTotalEl.textContent = money(total);
 
     if (dialog.open) updateSheet();
   }
@@ -315,6 +323,80 @@
     if (empty) fallbackTerm.textContent = searchEl.value.trim();
   }
 
+  function encodeBill() {
+    const json = JSON.stringify({ n: state.name.trim(), l: state.lines });
+    let binary = "";
+    new TextEncoder().encode(json).forEach((byte) => {
+      binary += String.fromCharCode(byte);
+    });
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeBill(value) {
+    const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function openBillFromUrl() {
+    const match = location.hash.match(/bill=([A-Za-z0-9_-]+)/);
+    if (!match) return false;
+
+    let bill;
+    try {
+      bill = decodeBill(match[1]);
+    } catch (err) {
+      return false;
+    }
+    if (!bill || typeof bill !== "object" || !bill.l || typeof bill.l !== "object") return false;
+
+    const lines = {};
+    Object.keys(bill.l).forEach((id) => {
+      const qty = Number(bill.l[id]);
+      if (items.has(id) && Number.isInteger(qty) && qty > 0 && qty <= 99) lines[id] = qty;
+    });
+    if (Object.keys(lines).length === 0) return false;
+
+    state.lines = lines;
+    state.name = typeof bill.n === "string" ? bill.n.slice(0, 40) : "";
+    billedEl.value = state.name;
+    save();
+
+    billActive = true;
+    document.body.dataset.bill = "1";
+    billBanner.hidden = false;
+    billName.textContent = state.name.trim() || "you";
+    document.title = "Your tab, " + (state.name.trim() || "unpaid") + " — Kamal’s work tab";
+    return true;
+  }
+
+  function leaveBillView() {
+    if (!billActive) return;
+    billActive = false;
+    delete document.body.dataset.bill;
+    billBanner.hidden = true;
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  shareBtn.addEventListener("click", async () => {
+    const link = location.origin + location.pathname + "#bill=" + encodeBill();
+    shareUrl.hidden = true;
+    try {
+      await navigator.clipboard.writeText(link);
+      shareBtn.textContent = "Link copied";
+    } catch (err) {
+      shareUrl.value = link;
+      shareUrl.hidden = false;
+      shareUrl.select();
+      shareBtn.textContent = "Copy the link below";
+    }
+    setTimeout(() => {
+      shareBtn.textContent = "Share this tab";
+    }, 2400);
+  });
+
   searchEl.addEventListener("input", applyFilter);
 
   searchEl.addEventListener("keydown", (event) => {
@@ -377,6 +459,7 @@
       state.lines = {};
       save();
       settledTotal = null;
+      leaveBillView();
       render();
     }
     payInputs.forEach((input) => {
@@ -386,5 +469,6 @@
   });
 
   load();
+  openBillFromUrl();
   render();
 })();

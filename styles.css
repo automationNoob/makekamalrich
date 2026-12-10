@@ -635,6 +635,9 @@ button { font: inherit; color: inherit; }
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
   max-height: calc(100dvh - 40px);
   overflow: hidden;
+}
+
+.sheet[open] {
   display: flex;
   flex-direction: column;
 }
@@ -839,6 +842,82 @@ button { font: inherit; color: inherit; }
 .sheet[open] {
   animation: sheet-in 180ms var(--ease);
 }
+
+/* ---------- shared bill ---------- */
+.bill-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin-top: 32px;
+  padding: 18px 20px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.bill-banner[hidden] { display: none; }
+
+.bill-banner-text {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.bill-banner-total {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.bill-banner-link {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-underline-offset: 3px;
+}
+
+.bill-banner-link:hover { color: var(--accent); }
+
+.share-url {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.share-url[hidden] { display: none; }
+
+/* a bill someone was sent: hide the price list, centre the tab */
+body[data-bill] .intro,
+body[data-bill] .menu {
+  display: none;
+}
+
+body[data-bill] .layout {
+  grid-template-columns: minmax(0, 440px);
+  justify-content: center;
+  gap: 0;
+  padding-top: 40px;
+  padding-bottom: 56px;
+}
+
+body[data-bill] .tab {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+
+body[data-bill] .tab-bar { display: none; }
+
+body[data-bill] #share-tab,
+body[data-bill] #clear-tab,
+body[data-bill] .line-remove { display: none; }
 
 @keyframes sheet-in {
   from { opacity: 0; transform: translateY(6px); }

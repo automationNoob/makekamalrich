@@ -12,7 +12,7 @@
 <meta property="og:description" content="Every interruption now has a listed rate. Pick what you did. The tab adds up.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2319613f'/%3E%3Cpath d='M10 8h12v16l-3-2.2-3 2.2-3-2.2L10 24z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <div class="wrap">
@@ -23,6 +23,12 @@
   </header>
 
   <main id="top">
+
+    <div class="bill-banner" id="bill-banner" hidden>
+      <p class="bill-banner-text">Kamal made this tab for <strong id="bill-name">you</strong>.</p>
+      <p class="bill-banner-total" id="bill-total">$0</p>
+      <a class="bill-banner-link" href="./">See the full price list</a>
+    </div>
 
     <div class="layout">
 
@@ -474,6 +480,8 @@
 
         <div class="tab-actions">
           <button class="btn btn-primary btn-block" type="button" id="settle-open" disabled>Settle tab</button>
+          <button class="btn btn-quiet btn-block" type="button" id="share-tab">Share this tab</button>
+          <input class="share-url" id="share-url" type="text" readonly hidden aria-label="Bill link">
           <button class="btn btn-quiet btn-block" type="button" id="clear-tab">Clear tab</button>
         </div>
       </aside>
@@ -547,6 +555,6 @@
   </div>
 </dialog>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
