@@ -30,7 +30,7 @@
 
         <section class="intro">
           <h1>Every interruption now has a listed rate</h1>
-          <p class="lede">Questions, huddles and late-Friday pings are billed by the minute. Pick what you did this week. The tab adds up in the corner and it does not forget.</p>
+          <p class="lede">Questions, huddles and blue-green confusion are billed by the minute. Pick what happened this week. The tab adds up in the corner and it does not forget.</p>
           <p class="fineprint">Prices are per occurrence. A huddle is billed in full once the invite is accepted.</p>
         </section>
 
@@ -74,6 +74,57 @@
             </span>
             <span class="leader" aria-hidden="true"></span>
             <span class="row-price">$12</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+        </section>
+
+        <section class="group" aria-labelledby="g-bluegreen">
+          <div class="group-head">
+            <h2 id="g-bluegreen">Blue-green</h2>
+          </div>
+          <button class="row" type="button" data-item="bg-what" data-name="“So what is blue-green again?”" data-price="30">
+            <span class="row-text">
+              <span class="row-name">“So what is blue-green again?”</span>
+              <span class="row-note">Asked in the channel, answered in the doc</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$30</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="bg-live" data-name="“Is it live yet?” before it is live" data-price="20">
+            <span class="row-text">
+              <span class="row-name">“Is it live yet?” before it is live</span>
+              <span class="row-note">It is live when I say it is live</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$20</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="bg-cutover" data-name="A deploy during the cutover" data-price="25">
+            <span class="row-text">
+              <span class="row-name">A deploy during the cutover</span>
+              <span class="row-note">The cutover is the whole point</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$25</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="bg-which" data-name="“Which environment am I on?”, asked from prod" data-price="40">
+            <span class="row-text">
+              <span class="row-name">“Which environment am I on?”, asked from prod</span>
+              <span class="row-note">The tab said prod. It was prod.</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$40</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="bg-rollback" data-name="Rollback talk after the cutover" data-price="45">
+            <span class="row-text">
+              <span class="row-name">Rollback talk after the cutover</span>
+              <span class="row-note">Raised at the worst possible minute</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$45</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
         </section>
@@ -129,53 +180,71 @@
           </button>
         </section>
 
-        <section class="group" aria-labelledby="g-messages">
+        <section class="group" aria-labelledby="g-automation">
           <div class="group-head">
-            <h2 id="g-messages">Messages</h2>
+            <h2 id="g-automation">Automation</h2>
           </div>
-          <button class="row" type="button" data-item="m-here" data-name="An @here at 4:45 pm on a Friday" data-price="35">
+          <button class="row" type="button" data-item="au-cursor-file" data-name="A Cursor agent that rewrites the wrong file" data-price="35">
             <span class="row-text">
-              <span class="row-name">An @here at 4:45 pm on a Friday</span>
-              <span class="row-note">“Quick one before the weekend”</span>
+              <span class="row-name">A Cursor agent that rewrites the wrong file</span>
+              <span class="row-note">Four hundred lines. I asked for one.</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
             <span class="row-price">$35</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="m-offline" data-name="“Let’s take this offline”, with no follow-up" data-price="15">
+          <button class="row" type="button" data-item="au-cursor-blame" data-name="“The agent did that” as a root cause" data-price="25">
             <span class="row-text">
-              <span class="row-name">“Let’s take this offline”, with no follow-up</span>
-              <span class="row-note">Nothing was ever taken anywhere</span>
+              <span class="row-name">“The agent did that” as a root cause</span>
+              <span class="row-note">Nobody read the diff</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$15</span>
+            <span class="row-price">$25</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="m-replyall" data-name="Reply-all on a 40-person thread" data-price="30">
+          <button class="row" type="button" data-item="au-wdio" data-name="A WebdriverIO test that passes only on your laptop" data-price="30">
             <span class="row-text">
-              <span class="row-name">Reply-all on a 40-person thread</span>
-              <span class="row-note">“Thanks, noted”</span>
+              <span class="row-name">A WebdriverIO test that passes only on your laptop</span>
+              <span class="row-note">Fine locally, flaky on Jenkins</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
             <span class="row-price">$30</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="m-lastemail" data-name="“Per my last email”" data-price="20">
+          <button class="row" type="button" data-item="au-appium" data-name="An Appium test that fails on iOS only" data-price="35">
             <span class="row-text">
-              <span class="row-name">“Per my last email”</span>
-              <span class="row-note">Read in the voice of a lawyer</span>
+              <span class="row-name">An Appium test that fails on iOS only</span>
+              <span class="row-note">It passed on Android</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$35</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="au-grid" data-name="A Selenium Grid node that dies at 2 am" data-price="40">
+            <span class="row-text">
+              <span class="row-name">A Selenium Grid node that dies at 2 am</span>
+              <span class="row-note">Grid down, alarm up, nobody around</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$40</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="au-jenkins" data-name="A Jenkins build that deploys after a flaky test" data-price="50">
+            <span class="row-text">
+              <span class="row-name">A Jenkins build that deploys after a flaky test</span>
+              <span class="row-note">Green build, red app</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$50</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="au-rerun" data-name="“Have you tried running it again?”" data-price="20">
+            <span class="row-text">
+              <span class="row-name">“Have you tried running it again?”</span>
+              <span class="row-note">It failed the same way twice</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
             <span class="row-price">$20</span>
-            <span class="row-qty" data-qty aria-hidden="true"></span>
-          </button>
-          <button class="row" type="button" data-item="m-screenshot" data-name="A screenshot of a screenshot" data-price="8">
-            <span class="row-text">
-              <span class="row-name">A screenshot of a screenshot</span>
-              <span class="row-note">With a WhatsApp header on top</span>
-            </span>
-            <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$8</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
         </section>
