@@ -177,7 +177,7 @@
       const qty = state.lines[row.dataset.item] || 0;
       const price = Number(row.dataset.price) || 0;
       const badge = row.querySelector("[data-qty]");
-      badge.textContent = qty > 0 ? "×" + qty : "";
+      if (badge) badge.textContent = qty > 0 ? "×" + qty : "";
       row.toggleAttribute("data-qty-active", qty > 0);
       row.setAttribute(
         "aria-label",
@@ -278,6 +278,59 @@
     state.lines = {};
     save();
     render();
+  });
+
+  const searchEl = document.getElementById("find-item");
+  const fallbackEl = document.getElementById("fallback");
+  const fallbackTerm = document.getElementById("fallback-term");
+  const fallbackAdd = document.getElementById("fallback-add");
+  const groups = Array.from(document.querySelectorAll(".group"));
+
+  function rowMatches(row, words) {
+    const note = row.querySelector(".row-note");
+    const hay = (row.dataset.name + " " + (note ? note.textContent : "")).toLowerCase();
+    return words.every((word) => hay.includes(word));
+  }
+
+  function applyFilter() {
+    const words = searchEl.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let hits = 0;
+
+    rows.forEach((row) => {
+      if (row.dataset.item === "x-flat") return;
+      const show = words.length === 0 || rowMatches(row, words);
+      row.hidden = !show;
+      if (show) hits += 1;
+    });
+
+    groups.forEach((group) => {
+      const visible = Array.from(group.querySelectorAll(".row[data-item]")).some(
+        (row) => !row.hidden
+      );
+      group.hidden = words.length > 0 && !visible;
+    });
+
+    const empty = words.length > 0 && hits === 0;
+    fallbackEl.hidden = !empty;
+    if (empty) fallbackTerm.textContent = searchEl.value.trim();
+  }
+
+  searchEl.addEventListener("input", applyFilter);
+
+  searchEl.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      searchEl.value = "";
+      applyFilter();
+    }
+  });
+
+  fallbackAdd.addEventListener("click", () => {
+    addLine("x-flat");
+    save();
+    render();
+    searchEl.value = "";
+    applyFilter();
+    searchEl.focus();
   });
 
   settleBtn.addEventListener("click", openSheet);

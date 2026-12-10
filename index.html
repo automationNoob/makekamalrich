@@ -12,7 +12,7 @@
 <meta property="og:description" content="Every interruption now has a listed rate. Pick what you did. The tab adds up.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2319613f'/%3E%3Cpath d='M10 8h12v16l-3-2.2-3 2.2-3-2.2L10 24z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <div class="wrap">
@@ -31,6 +31,14 @@
         <section class="intro">
           <h1>Every interruption now has a listed rate</h1>
           <p class="lede">Questions, huddles and blue-green confusion are billed by the minute. Pick what happened this week. The tab adds up in the corner and it does not forget.</p>
+          <div class="search">
+            <label class="search-label" for="find-item">What did you do?</label>
+            <div class="search-field">
+              <input class="search-input" id="find-item" type="search" placeholder="Ask a question, book a huddle, blame the pipeline" autocomplete="off" spellcheck="false">
+            </div>
+            <p class="search-hint">Type a word. The list narrows as you type. Anything not on the list is a flat $50.</p>
+          </div>
+
           <p class="fineprint">Prices are per occurrence. A huddle is billed in full once the invite is accepted.</p>
         </section>
 
@@ -434,6 +442,14 @@
 
         </div>
 
+        <button class="row" type="button" data-item="x-flat" data-name="Something not on the list" data-price="50" hidden></button>
+
+        <div class="fallback" id="fallback" hidden>
+          <p class="fallback-text">Nothing on the list matches “<span id="fallback-term"></span>”.</p>
+          <p class="fallback-note">Anything else is a flat $50. One line, no questions asked.</p>
+          <button class="btn btn-quiet" type="button" id="fallback-add">Add it to the tab, $50</button>
+        </div>
+
       </div>
 
       <aside class="tab" id="tab-card" aria-labelledby="tab-title">
@@ -531,6 +547,6 @@
   </div>
 </dialog>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
