@@ -325,7 +325,7 @@
   </main>
 
   <footer class="foot">
-    <p class="foot-line">No money changes hands here. The tab, however, is real.</p>
+    <p class="foot-line">Payments go to makekamalrich@gmail.com. Bourbon, a steak dinner or straight hard cash.</p>
     <p class="foot-meta">Rates set by Kamal · reviewed yearly · never lowered</p>
   </footer>
 
@@ -346,15 +346,14 @@
       <button class="btn btn-primary" type="button" id="sheet-pay">Settle $0</button>
     </div>
   </div>
-  <div class="sheet-step" id="sheet-done" hidden>
-    <svg class="sheet-check" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M4 12.5l5 5L20 6.5"/>
-    </svg>
-    <h2 id="done-title">Tab settled</h2>
-    <p class="sheet-amount" id="done-amount">$0</p>
-    <p class="sheet-note" id="done-note">The questions, however, remain.</p>
+  <div class="sheet-step" id="sheet-send" hidden>
+    <h2 id="send-title">Send the payment</h2>
+    <p class="sheet-amount" id="send-amount">$0</p>
+    <a class="pay-address" id="pay-address" href="mailto:makekamalrich@gmail.com">makekamalrich@gmail.com</a>
+    <p class="sheet-note">Bourbon, a steak dinner or straight hard cash. Pick one.</p>
     <div class="sheet-actions">
-      <button class="btn btn-primary btn-block" type="button" id="sheet-close">Done</button>
+      <button class="btn btn-quiet" type="button" id="copy-address">Copy address</button>
+      <button class="btn btn-primary" type="button" id="sheet-close">Done</button>
     </div>
   </div>
 </dialog>

@@ -24,14 +24,17 @@
 
   const dialog = document.getElementById("settle-dialog");
   const confirmStep = document.getElementById("sheet-confirm");
-  const doneStep = document.getElementById("sheet-done");
+  const sendStep = document.getElementById("sheet-send");
   const sheetAmount = document.getElementById("sheet-amount");
   const sheetNote = document.getElementById("sheet-note");
   const payBtn = document.getElementById("sheet-pay");
   const cancelBtn = document.getElementById("sheet-cancel");
   const closeBtn = document.getElementById("sheet-close");
-  const doneAmount = document.getElementById("done-amount");
-  const doneNote = document.getElementById("done-note");
+  const sendAmount = document.getElementById("send-amount");
+  const sendLink = document.getElementById("pay-address");
+  const copyBtn = document.getElementById("copy-address");
+
+  const EMAIL = "makekamalrich@gmail.com";
 
   let state = { lines: {}, name: "" };
   let settledTotal = null;
@@ -173,7 +176,7 @@
     if (total === 0) return;
     settledTotal = null;
     confirmStep.hidden = false;
-    doneStep.hidden = true;
+    sendStep.hidden = true;
     updateSheet();
     dialog.setAttribute("aria-labelledby", "settle-title");
     if (typeof dialog.showModal === "function") dialog.showModal();
@@ -207,13 +210,28 @@
 
   payBtn.addEventListener("click", () => {
     settledTotal = totals().total;
-    doneAmount.textContent = money(settledTotal);
-    doneNote.textContent =
-      "Billed to " + billedName() + ". The questions, however, remain.";
+    sendAmount.textContent = money(settledTotal);
+    sendLink.href =
+      "mailto:" + EMAIL +
+      "?subject=" + encodeURIComponent("Kamal's work tab") +
+      "&body=" + encodeURIComponent("Work tab total: " + money(settledTotal));
+    copyBtn.textContent = "Copy address";
     confirmStep.hidden = true;
-    doneStep.hidden = false;
-    dialog.setAttribute("aria-labelledby", "done-title");
+    sendStep.hidden = false;
+    dialog.setAttribute("aria-labelledby", "send-title");
     closeBtn.focus();
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      copyBtn.textContent = "Copied";
+    } catch (err) {
+      copyBtn.textContent = "Select the address";
+    }
+    setTimeout(() => {
+      copyBtn.textContent = "Copy address";
+    }, 2000);
   });
 
   closeBtn.addEventListener("click", () => dialog.close("settled"));
