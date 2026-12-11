@@ -28,8 +28,10 @@
   const billTotalEl = document.getElementById("bill-total");
   const discountLine = document.getElementById("discount-line");
   const discountAmount = document.getElementById("discount-amount");
+  const discountLabel = document.getElementById("discount-label");
   const adminPanel = document.getElementById("admin-panel");
   const discountInput = document.getElementById("discount-input");
+  const reasonInput = document.getElementById("discount-reason");
 
   const dialog = document.getElementById("settle-dialog");
   const confirmStep = document.getElementById("sheet-confirm");
@@ -66,7 +68,7 @@
 
   const FLAT_FEE = 50;
 
-  let state = { lines: {}, name: "", extras: [], discount: 0 };
+  let state = { lines: {}, name: "", extras: [], discount: 0, discountReason: "" };
   const MAX_DISCOUNT = 100000;
   let settledTotal = null;
   let billActive = false;
@@ -94,6 +96,9 @@
         }
         if (typeof saved.name === "string") state.name = saved.name.slice(0, 40);
         state.discount = clampDiscount(saved.discount);
+        if (typeof saved.discountReason === "string") {
+          state.discountReason = saved.discountReason.slice(0, 60);
+        }
       }
     } catch (err) {
       /* storage is optional */
@@ -178,10 +183,12 @@
       "Settling with: " + (ways.length ? ways.join(", ") : "not decided yet"),
     ];
     if (info.discount > 0) {
+      const why = state.discountReason.trim();
       body.splice(
         1,
         0,
-        "List price " + money(info.markup) + ", discount (\u2212" + money(info.discount) + ")"
+        "List price " + money(info.markup) + ", discount (\u2212" + money(info.discount) + ")" +
+          (why ? " \u2014 " + why : "")
       );
     }
     const mailBody = body.join("\n");
@@ -297,6 +304,8 @@
     barTotal.textContent = money(total);
     bar.hidden = total === 0;
     discountLine.hidden = !(count > 0 && discount > 0);
+    const reason = state.discountReason.trim();
+    discountLabel.textContent = reason ? "Discount \u2014 " + reason : "Discount";
     discountAmount.textContent = "\u2212" + money(discount);
     adminPanel.hidden = !admin;
     shareBtn.hidden = count === 0 || !admin;
@@ -390,7 +399,11 @@
     const extras = state.extras.filter((extra) => state.lines[extra.id]);
     const payload = { n: state.name.trim(), l: state.lines, x: extras };
     const off = clampDiscount(state.discount);
-    if (off > 0) payload.d = off;
+    if (off > 0) {
+      payload.d = off;
+      const why = state.discountReason.trim();
+      if (why) payload.r = why;
+    }
     const json = JSON.stringify(payload);
     let binary = "";
     new TextEncoder().encode(json).forEach((byte) => {
@@ -438,8 +451,10 @@
     state.lines = lines;
     state.name = typeof bill.n === "string" ? bill.n.slice(0, 40) : "";
     state.discount = clampDiscount(bill.d);
+    state.discountReason = typeof bill.r === "string" ? bill.r.slice(0, 60) : "";
     billedEl.value = state.name;
     discountInput.value = state.discount > 0 ? String(state.discount) : "";
+    reasonInput.value = state.discountReason;
     save();
 
     billActive = true;
@@ -466,6 +481,12 @@
 
   discountInput.addEventListener("blur", () => {
     discountInput.value = state.discount > 0 ? String(state.discount) : "";
+  });
+
+  reasonInput.addEventListener("input", () => {
+    state.discountReason = reasonInput.value.slice(0, 60);
+    save();
+    render();
   });
 
   window.addEventListener("hashchange", render);
@@ -560,6 +581,7 @@
 
   load();
   discountInput.value = state.discount > 0 ? String(state.discount) : "";
+  reasonInput.value = state.discountReason;
   openBillFromUrl();
   render();
 })();

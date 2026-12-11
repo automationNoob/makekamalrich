@@ -516,6 +516,8 @@ button { font: inherit; color: inherit; }
   gap: 6px;
 }
 
+.admin-label-gap { margin-top: 12px; }
+
 .discount-input {
   width: 84px;
   font-family: var(--mono);

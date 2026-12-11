@@ -12,7 +12,7 @@
 <meta property="og:description" content="Every interruption now has a listed rate. Pick what you did. The tab adds up.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2319613f'/%3E%3Cpath d='M10 8h12v16l-3-2.2-3 2.2-3-2.2L10 24z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 <div class="wrap">
@@ -847,7 +847,7 @@
         <ul class="lines" id="tab-lines"></ul>
 
         <div class="line line-discount" id="discount-line" hidden>
-          <span class="line-name">Discount</span>
+          <span class="line-name" id="discount-label">Discount</span>
           <span class="line-total" id="discount-amount">$0</span>
         </div>
 
@@ -866,7 +866,9 @@
               <span class="discount-unit" aria-hidden="true">$</span>
               <input class="billed-input discount-input" id="discount-input" type="text" inputmode="numeric" placeholder="0" autocomplete="off" spellcheck="false" aria-describedby="discount-hint">
             </div>
-            <p class="admin-hint" id="discount-hint">Taken off the total in dollars. The link you send carries it.</p>
+            <label class="admin-label admin-label-gap" for="discount-reason">Reason</label>
+            <input class="billed-input" id="discount-reason" type="text" maxlength="60" placeholder="e.g. bulk order, good mood" autocomplete="off" spellcheck="false">
+            <p class="admin-hint" id="discount-hint">Taken off the total in dollars. The link you send carries both.</p>
           </div>
           <button class="btn btn-quiet btn-block" type="button" id="share-tab" hidden>Share this tab</button>
           <input class="share-url" id="share-url" type="text" readonly hidden aria-label="Bill link">
@@ -943,6 +945,6 @@
   </div>
 </dialog>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
