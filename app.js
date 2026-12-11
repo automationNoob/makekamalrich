@@ -323,7 +323,11 @@
 
   function rowMatches(row, words) {
     const note = row.querySelector(".row-note");
-    const hay = (row.dataset.name + " " + (note ? note.textContent : "")).toLowerCase();
+    const group = row.closest(".group");
+    const heading = group ? group.querySelector("h2") : null;
+    const hay = (
+      row.dataset.name + " " + (note ? note.textContent : "") + " " + (heading ? heading.textContent : "")
+    ).toLowerCase();
     return words.every((word) => hay.includes(word));
   }
 

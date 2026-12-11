@@ -36,7 +36,7 @@
 
         <section class="intro">
           <h1>Every interruption now has a listed rate</h1>
-          <p class="lede">Questions, huddles and blue-green confusion are billed by the minute. Pick what happened this week. The tab adds up in the corner and it does not forget.</p>
+          <p class="lede">Questions, TestRail requests, triage and blue-green confusion are billed by the line. Pick what happened this week. The tab adds up in the corner and it does not forget.</p>
           <div class="search">
             <label class="search-label" for="find-item">What did you do?</label>
             <div class="search-field">
@@ -61,6 +61,42 @@
             </span>
             <span class="leader" aria-hidden="true"></span>
             <span class="row-price">$10</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="q-sanity" data-name="“Can you just sanity-check this?”" data-price="28">
+            <span class="row-text">
+              <span class="row-name">“Can you just sanity-check this?”</span>
+              <span class="row-note">It’s a full regression</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$28</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="q-expected" data-name="“Is this a bug or expected?”" data-price="22">
+            <span class="row-text">
+              <span class="row-name">“Is this a bug or expected?”</span>
+              <span class="row-note">Asked after you filed it</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$22</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="q-repro" data-name="“Can you reproduce it?”" data-price="35">
+            <span class="row-text">
+              <span class="row-name">“Can you reproduce it?”</span>
+              <span class="row-note">Steps are “it broke”</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$35</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="q-update" data-name="“Any update on this?”" data-price="16">
+            <span class="row-text">
+              <span class="row-name">“Any update on this?”</span>
+              <span class="row-note">In the thread you just updated</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$16</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
           <button class="row" type="button" data-item="q-notquick" data-name="A quick question that was not quick" data-price="20">
@@ -99,15 +135,6 @@
             <span class="row-price">$12</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="q-fivemin" data-name="“Do you have five minutes?”" data-price="26">
-            <span class="row-text">
-              <span class="row-name">“Do you have five minutes?”</span>
-              <span class="row-note">History says forty</span>
-            </span>
-            <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$26</span>
-            <span class="row-qty" data-qty aria-hidden="true"></span>
-          </button>
           <button class="row" type="button" data-item="q-screen" data-name="“Can you look at my screen?”" data-price="32">
             <span class="row-text">
               <span class="row-name">“Can you look at my screen?”</span>
@@ -115,33 +142,6 @@
             </span>
             <span class="leader" aria-hidden="true"></span>
             <span class="row-price">$32</span>
-            <span class="row-qty" data-qty aria-hidden="true"></span>
-          </button>
-          <button class="row" type="button" data-item="q-error" data-name="“What does this error mean?”" data-price="24">
-            <span class="row-text">
-              <span class="row-name">“What does this error mean?”</span>
-              <span class="row-note">The screenshot cuts off the error</span>
-            </span>
-            <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$24</span>
-            <span class="row-qty" data-qty aria-hidden="true"></span>
-          </button>
-          <button class="row" type="button" data-item="q-main" data-name="“Is it okay if I merge without the pipeline?”" data-price="45">
-            <span class="row-text">
-              <span class="row-name">“Is it okay if I merge without the pipeline?”</span>
-              <span class="row-note">GitLab says no. Ask anyway.</span>
-            </span>
-            <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$45</span>
-            <span class="row-qty" data-qty aria-hidden="true"></span>
-          </button>
-          <button class="row" type="button" data-item="q-prod" data-name="“Why is prod down?”" data-price="55">
-            <span class="row-text">
-              <span class="row-name">“Why is prod down?”</span>
-              <span class="row-note">Asked while I am in a huddle about prod</span>
-            </span>
-            <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$55</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
           <button class="row" type="button" data-item="q-approve" data-name="“Can you approve my merge request?”" data-price="14">
@@ -153,13 +153,211 @@
             <span class="row-price">$14</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="q-update" data-name="“Any update on this?”" data-price="16">
+          <button class="row" type="button" data-item="q-prod" data-name="“Why is prod down?”" data-price="55">
             <span class="row-text">
-              <span class="row-name">“Any update on this?”</span>
-              <span class="row-note">Posted in the thread I just updated</span>
+              <span class="row-name">“Why is prod down?”</span>
+              <span class="row-note">Asked while I am in a huddle about prod</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$16</span>
+            <span class="row-price">$55</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+        </section>
+
+        <section class="group" aria-labelledby="g-testrail">
+          <div class="group-head">
+            <h2 id="g-testrail">TestRail</h2>
+          </div>
+          <button class="row" type="button" data-item="tr-fewcases" data-name="“Can you add a few cases real quick?”" data-price="30">
+            <span class="row-text">
+              <span class="row-name">“Can you add a few cases real quick?”</span>
+              <span class="row-note">Quick means a section</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$30</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="tr-nosteps" data-name="A case with no steps" data-price="32">
+            <span class="row-text">
+              <span class="row-name">A case with no steps</span>
+              <span class="row-note">Title only. Good luck.</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$32</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="tr-verify" data-name="Steps that say “verify it works”" data-price="26">
+            <span class="row-text">
+              <span class="row-name">Steps that say “verify it works”</span>
+              <span class="row-note">Expected result: it works</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$26</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="tr-refs" data-name="Refs left blank" data-price="20">
+            <span class="row-text">
+              <span class="row-name">Refs left blank</span>
+              <span class="row-note">The Jira key was in the ticket</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$20</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="tr-section" data-name="“Which section does this go under?”" data-price="18">
+            <span class="row-text">
+              <span class="row-name">“Which section does this go under?”</span>
+              <span class="row-note">Web, ReImagine, Mobile, Access — pick one</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$18</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="tr-auto" data-name="Marking automated before the test exists" data-price="34">
+            <span class="row-text">
+              <span class="row-name">Marking automated before the test exists</span>
+              <span class="row-note">Optimism is not a flag</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$34</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="tr-forty" data-name="One story, forty cases" data-price="40">
+            <span class="row-text">
+              <span class="row-name">One story, forty cases</span>
+              <span class="row-note">Twelve are the same case</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$40</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="tr-copy" data-name="“Can we copy these from the last release?”" data-price="24">
+            <span class="row-text">
+              <span class="row-name">“Can we copy these from the last release?”</span>
+              <span class="row-note">And never open them again</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$24</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+        </section>
+
+        <section class="group" aria-labelledby="g-bugs">
+          <div class="group-head">
+            <h2 id="g-bugs">Bugs &amp; triage</h2>
+          </div>
+          <button class="row" type="button" data-item="bug-noenv" data-name="A bug with no environment" data-price="28">
+            <span class="row-text">
+              <span class="row-name">A bug with no environment</span>
+              <span class="row-note">Prod? Staging? Laptop?</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$28</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="bug-noshot" data-name="A bug with no screenshot" data-price="22">
+            <span class="row-text">
+              <span class="row-name">A bug with no screenshot</span>
+              <span class="row-note">“Trust me”</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$22</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="bug-cutoff" data-name="A bug where the screenshot cuts off the error" data-price="24">
+            <span class="row-text">
+              <span class="row-name">A bug where the screenshot cuts off the error</span>
+              <span class="row-note">The interesting part is missing</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$24</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="bug-sev" data-name="Severity Critical, priority Low" data-price="30">
+            <span class="row-text">
+              <span class="row-name">Severity Critical, priority Low</span>
+              <span class="row-note">Or the other way around</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$30</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="bug-machine" data-name="“Works on my machine” from the reporter" data-price="26">
+            <span class="row-text">
+              <span class="row-name">“Works on my machine” from the reporter</span>
+              <span class="row-note">It does not work on yours</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$26</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="bug-dupe" data-name="Duplicate of a bug from last sprint" data-price="20">
+            <span class="row-text">
+              <span class="row-name">Duplicate of a bug from last sprint</span>
+              <span class="row-note">Same steps. New ticket.</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$20</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="bug-closed" data-name="“Is this still an issue?”" data-price="15">
+            <span class="row-text">
+              <span class="row-name">“Is this still an issue?”</span>
+              <span class="row-note">Asked on a Closed ticket</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$15</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+        </section>
+
+        <section class="group" aria-labelledby="g-environments">
+          <div class="group-head">
+            <h2 id="g-environments">Environments</h2>
+          </div>
+          <button class="row" type="button" data-item="env-which" data-name="“Which environment am I on?”" data-price="40">
+            <span class="row-text">
+              <span class="row-name">“Which environment am I on?”</span>
+              <span class="row-note">Asked from prod</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$40</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="env-staging" data-name="“Is the fix on staging yet?”" data-price="22">
+            <span class="row-text">
+              <span class="row-name">“Is the fix on staging yet?”</span>
+              <span class="row-note">Deployed. Cache. Refresh. Again.</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$22</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="env-branch" data-name="Testing against the wrong branch" data-price="28">
+            <span class="row-text">
+              <span class="row-name">Testing against the wrong branch</span>
+              <span class="row-note">BASE_URL lied politely</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$28</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="env-retest" data-name="“Can you retest?” before the build is out" data-price="25">
+            <span class="row-text">
+              <span class="row-name">“Can you retest?” before the build is out</span>
+              <span class="row-note">The build is still running</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$25</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="env-data" data-name="Data from yesterday’s test still in the DB" data-price="30">
+            <span class="row-text">
+              <span class="row-name">Data from yesterday’s test still in the DB</span>
+              <span class="row-note">Your persona is haunted</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$30</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
         </section>
@@ -195,15 +393,6 @@
             <span class="row-price">$25</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="bg-which" data-name="“Which environment am I on?”, asked from prod" data-price="40">
-            <span class="row-text">
-              <span class="row-name">“Which environment am I on?”, asked from prod</span>
-              <span class="row-note">The tab said prod. It was prod.</span>
-            </span>
-            <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$40</span>
-            <span class="row-qty" data-qty aria-hidden="true"></span>
-          </button>
           <button class="row" type="button" data-item="bg-rollback" data-name="Rollback talk after the cutover" data-price="45">
             <span class="row-text">
               <span class="row-name">Rollback talk after the cutover</span>
@@ -235,27 +424,45 @@
 
         <section class="group" aria-labelledby="g-releases">
           <div class="group-head">
-            <h2 id="g-releases">Releases</h2>
+            <h2 id="g-releases">Sign-off &amp; releases</h2>
           </div>
-          <button class="row" type="button" data-item="r-which" data-name="“Is this in this release or the next one?”" data-price="18">
+          <button class="row" type="button" data-item="rel-ship" data-name="“Are we good to ship?”" data-price="45">
             <span class="row-text">
-              <span class="row-name">“Is this in this release or the next one?”</span>
-              <span class="row-note">Every second Thursday. Both is not an option.</span>
+              <span class="row-name">“Are we good to ship?”</span>
+              <span class="row-note">Asked at 4:55</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$18</span>
+            <span class="row-price">$45</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="r-squeeze" data-name="“Can we squeeze this in before Thursday?”" data-price="38">
+          <button class="row" type="button" data-item="rel-squeeze" data-name="“Can we squeeze this in before Thursday?”" data-price="38">
             <span class="row-text">
               <span class="row-name">“Can we squeeze this in before Thursday?”</span>
-              <span class="row-note">The freeze was Monday</span>
+              <span class="row-note">Freeze was Monday</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
             <span class="row-price">$38</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="r-hotfix" data-name="A hotfix on release Thursday" data-price="48">
+          <button class="row" type="button" data-item="rel-sev1" data-name="Sign-off with open Sev-1s" data-price="50">
+            <span class="row-text">
+              <span class="row-name">Sign-off with open Sev-1s</span>
+              <span class="row-note">“We’ll watch it”</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$50</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="rel-approved" data-name="“QA approved” without a run" data-price="42">
+            <span class="row-text">
+              <span class="row-name">“QA approved” without a run</span>
+              <span class="row-note">The plan is empty</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$42</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="rel-hotfix" data-name="A hotfix on release Thursday" data-price="48">
             <span class="row-text">
               <span class="row-name">A hotfix on release Thursday</span>
               <span class="row-note">Fourth one this quarter</span>
@@ -264,55 +471,82 @@
             <span class="row-price">$48</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
+          <button class="row" type="button" data-item="rel-didthey" data-name="“Did QA even test this?”" data-price="35">
+            <span class="row-text">
+              <span class="row-name">“Did QA even test this?”</span>
+              <span class="row-note">You did. The note is in Jira.</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$35</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="rel-next" data-name="“Is this in this release or the next one?”" data-price="18">
+            <span class="row-text">
+              <span class="row-name">“Is this in this release or the next one?”</span>
+              <span class="row-note">Every second Thursday. Both is not an option.</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$18</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="rel-merge" data-name="“Is it okay if I merge without the pipeline?”" data-price="45">
+            <span class="row-text">
+              <span class="row-name">“Is it okay if I merge without the pipeline?”</span>
+              <span class="row-note">GitLab says no. Ask anyway.</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$45</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
         </section>
 
-        <section class="group" aria-labelledby="g-huddles">
+        <section class="group" aria-labelledby="g-exploratory">
           <div class="group-head">
-            <h2 id="g-huddles">Huddles</h2>
+            <h2 id="g-exploratory">Exploratory &amp; edge cases</h2>
           </div>
-          <button class="row" type="button" data-item="h-15" data-name="15-minute huddle" data-price="25">
+          <button class="row" type="button" data-item="ex-happy" data-name="The happy path only" data-price="18">
             <span class="row-text">
-              <span class="row-name">15-minute huddle</span>
-              <span class="row-note">Standing, in theory</span>
+              <span class="row-name">The happy path only</span>
+              <span class="row-note">Nobody tried Cancel</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$25</span>
+            <span class="row-price">$18</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="h-30" data-name="30-minute huddle" data-price="50">
+          <button class="row" type="button" data-item="ex-admin" data-name="Testing as Admin when the story is Agent" data-price="32">
             <span class="row-text">
-              <span class="row-name">30-minute huddle</span>
-              <span class="row-note">With an agenda nobody read</span>
+              <span class="row-name">Testing as Admin when the story is Agent</span>
+              <span class="row-note">Wrong persona, right confidence</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$50</span>
+            <span class="row-price">$32</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="h-60" data-name="60-minute huddle" data-price="95">
+          <button class="row" type="button" data-item="ex-mobile" data-name="“Does this work on mobile?”" data-price="28">
             <span class="row-text">
-              <span class="row-name">60-minute huddle</span>
-              <span class="row-note">The last ten minutes are silence</span>
+              <span class="row-name">“Does this work on mobile?”</span>
+              <span class="row-note">Asked after web sign-off</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$95</span>
+            <span class="row-price">$28</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="h-recurring" data-name="A recurring meeting that could be a Slack thread" data-price="40">
+          <button class="row" type="button" data-item="ex-ios" data-name="iOS only. Android fine." data-price="35">
             <span class="row-text">
-              <span class="row-name">A recurring meeting that could be a Slack thread</span>
-              <span class="row-note">Weekly, until someone says something</span>
+              <span class="row-name">iOS only. Android fine.</span>
+              <span class="row-note">Or the reverse. Same shrug.</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$40</span>
+            <span class="row-price">$35</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="h-mute" data-name="A huddle that opens with “you’re on mute”" data-price="14">
+          <button class="row" type="button" data-item="ex-ui" data-name="“Just check the UI”" data-price="24">
             <span class="row-text">
-              <span class="row-name">A huddle that opens with “you’re on mute”</span>
-              <span class="row-note">Four people said it at once</span>
+              <span class="row-name">“Just check the UI”</span>
+              <span class="row-note">The API is wrong</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$14</span>
+            <span class="row-price">$24</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
         </section>
@@ -395,11 +629,134 @@
           </button>
         </section>
 
+        <section class="group" aria-labelledby="g-meetings">
+          <div class="group-head">
+            <h2 id="g-meetings">Meetings &amp; Slack</h2>
+          </div>
+          <button class="row" type="button" data-item="meet-five" data-name="“Do you have five minutes?”" data-price="26">
+            <span class="row-text">
+              <span class="row-name">“Do you have five minutes?”</span>
+              <span class="row-note">History says forty</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$26</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="meet-huddle" data-name="15-minute huddle about a failing case" data-price="25">
+            <span class="row-text">
+              <span class="row-name">15-minute huddle about a failing case</span>
+              <span class="row-note">Standing, in theory</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$25</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="meet-h30" data-name="30-minute huddle" data-price="50">
+            <span class="row-text">
+              <span class="row-name">30-minute huddle</span>
+              <span class="row-note">With an agenda nobody read</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$50</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="meet-h60" data-name="60-minute huddle" data-price="95">
+            <span class="row-text">
+              <span class="row-name">60-minute huddle</span>
+              <span class="row-note">The last ten minutes are silence</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$95</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="meet-recurring" data-name="A recurring meeting that could be a Slack thread" data-price="40">
+            <span class="row-text">
+              <span class="row-name">A recurring meeting that could be a Slack thread</span>
+              <span class="row-note">Weekly, until someone says something</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$40</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="meet-mute" data-name="“You’re on mute”" data-price="14">
+            <span class="row-text">
+              <span class="row-name">“You’re on mute”</span>
+              <span class="row-note">Four people said it at once</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$14</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="meet-demo" data-name="A walkthrough that is a demo" data-price="20">
+            <span class="row-text">
+              <span class="row-name">A walkthrough that is a demo</span>
+              <span class="row-note">No one took notes</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$20</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="meet-here" data-name="“@here” at 5:58 on a Friday" data-price="50">
+            <span class="row-text">
+              <span class="row-name">“@here” at 5:58 on a Friday</span>
+              <span class="row-note">The release went out, then this</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$50</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+        </section>
+
         <section class="group" aria-labelledby="g-crimes">
           <div class="group-head">
             <h2 id="g-crimes">Small crimes</h2>
           </div>
-          <button class="row" type="button" data-item="s-screen" data-name="Sharing your screen with the wrong window up" data-price="18">
+          <button class="row" type="button" data-item="sc-expected" data-name="Expected result: “as expected”" data-price="16">
+            <span class="row-text">
+              <span class="row-name">Expected result: “as expected”</span>
+              <span class="row-note">Circular, and proud</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$16</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="sc-testdata" data-name="Test data in the case steps" data-price="22">
+            <span class="row-text">
+              <span class="row-name">Test data in the case steps</span>
+              <span class="row-note">Hardcoded email from 2023</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$22</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="sc-verify" data-name="“Please verify in TestRail”" data-price="28">
+            <span class="row-text">
+              <span class="row-name">“Please verify in TestRail”</span>
+              <span class="row-note">The run was never started</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$28</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="sc-slackbug" data-name="Filing the bug in Slack only" data-price="30">
+            <span class="row-text">
+              <span class="row-name">Filing the bug in Slack only</span>
+              <span class="row-note">Jira remains blissfully unaware</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$30</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="sc-quickqa" data-name="Asking for “quick QA” on a 40-case plan" data-price="36">
+            <span class="row-text">
+              <span class="row-name">Asking for “quick QA” on a 40-case plan</span>
+              <span class="row-note">The clock starts when you open it</span>
+            </span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="row-price">$36</span>
+            <span class="row-qty" data-qty aria-hidden="true"></span>
+          </button>
+          <button class="row" type="button" data-item="sc-screen" data-name="Sharing your screen with the wrong window up" data-price="18">
             <span class="row-text">
               <span class="row-name">Sharing your screen with the wrong window up</span>
               <span class="row-note">We all saw the group chat</span>
@@ -408,7 +765,7 @@
             <span class="row-price">$18</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="s-files" data-name="Files named final, final-v2 and FINAL-final" data-price="22">
+          <button class="row" type="button" data-item="sc-files" data-name="Files named final, final-v2 and FINAL-final" data-price="22">
             <span class="row-text">
               <span class="row-name">Files named final, final-v2 and FINAL-final</span>
               <span class="row-note">None of them is final</span>
@@ -417,7 +774,7 @@
             <span class="row-price">$22</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="s-quickcall" data-name="“Quick call?” instead of two lines of text" data-price="28">
+          <button class="row" type="button" data-item="sc-quickcall" data-name="“Quick call?” instead of two lines of text" data-price="28">
             <span class="row-text">
               <span class="row-name">“Quick call?” instead of two lines of text</span>
               <span class="row-note">It is never two lines</span>
@@ -426,22 +783,13 @@
             <span class="row-price">$28</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
-          <button class="row" type="button" data-item="s-dm" data-name="The answer you needed, sent by DM" data-price="12">
+          <button class="row" type="button" data-item="sc-dm" data-name="The answer you needed, sent by DM" data-price="12">
             <span class="row-text">
               <span class="row-name">The answer you needed, sent by DM</span>
               <span class="row-note">It was in the thread all along</span>
             </span>
             <span class="leader" aria-hidden="true"></span>
             <span class="row-price">$12</span>
-            <span class="row-qty" data-qty aria-hidden="true"></span>
-          </button>
-          <button class="row" type="button" data-item="s-here" data-name="“@here” at 5:58 on a Friday" data-price="35">
-            <span class="row-text">
-              <span class="row-name">“@here” at 5:58 on a Friday</span>
-              <span class="row-note">The release went out, then this</span>
-            </span>
-            <span class="leader" aria-hidden="true"></span>
-            <span class="row-price">$35</span>
             <span class="row-qty" data-qty aria-hidden="true"></span>
           </button>
         </section>
@@ -555,6 +903,6 @@
   </div>
 </dialog>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
