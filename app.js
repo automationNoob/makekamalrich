@@ -26,6 +26,7 @@
   const billBanner = document.getElementById("bill-banner");
   const billName = document.getElementById("bill-name");
   const billTotalEl = document.getElementById("bill-total");
+  const billDueEl = document.getElementById("bill-due");
   const discountLine = document.getElementById("discount-line");
   const discountAmount = document.getElementById("discount-amount");
   const discountLabel = document.getElementById("discount-label");
@@ -72,6 +73,9 @@
   const MAX_DISCOUNT = 100000;
   let settledTotal = null;
   let billActive = false;
+  let billDue = 0;
+  const DUE_DAYS = 14;
+  const DAY_MS = 86400000;
 
   function load() {
     try {
@@ -143,6 +147,32 @@
 
   function discountActive() {
     return billActive || isAdminRoute();
+  }
+
+  // a bill is due two weeks after the moment it was shared
+  function dueText() {
+    if (!billDue) return "";
+    const due = billDue + DUE_DAYS * DAY_MS;
+    const days = Math.ceil((due - Date.now()) / DAY_MS);
+    const date = new Date(due).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    if (days > 14) return "Pay by " + date + " \u00b7 two weeks left";
+    if (days > 1) return "Pay by " + date + " \u00b7 " + days + " days left";
+    if (days === 1) return "Pay by " + date + " \u00b7 1 day left";
+    if (days === 0) return "Due today \u00b7 " + date;
+    const late = Math.abs(days);
+    return "Late by " + late + (late === 1 ? " day" : " days") + " \u00b7 was due " + date;
+  }
+
+  function showDue() {
+    const text = dueText();
+    billDueEl.textContent = text;
+    billDueEl.hidden = !text;
+    const due = billDue + DUE_DAYS * DAY_MS;
+    billDueEl.classList.toggle("late", Boolean(billDue) && Date.now() > due);
   }
 
   function removeLine(id) {
@@ -404,7 +434,7 @@
 
   function encodeBill() {
     const extras = state.extras.filter((extra) => state.lines[extra.id]);
-    const payload = { n: state.name.trim(), l: state.lines, x: extras };
+    const payload = { n: state.name.trim(), l: state.lines, x: extras, t: Date.now() };
     const off = clampDiscount(state.discount);
     if (off > 0) {
       payload.d = off;
@@ -457,6 +487,7 @@
 
     state.lines = lines;
     state.name = typeof bill.n === "string" ? bill.n.slice(0, 40) : "";
+    billDue = Number(bill.t) || 0;
     state.discount = clampDiscount(bill.d);
     state.discountReason = typeof bill.r === "string" ? bill.r.slice(0, 60) : "";
     billedEl.value = state.name;
@@ -468,6 +499,7 @@
     document.body.dataset.bill = "1";
     billBanner.hidden = false;
     billName.textContent = state.name.trim() || "you";
+    showDue();
     document.title = "Your tab, " + (state.name.trim() || "unpaid") + " — Kamal’s work tab";
     return true;
   }
@@ -475,8 +507,11 @@
   function leaveBillView() {
     if (!billActive) return;
     billActive = false;
+    billDue = 0;
     delete document.body.dataset.bill;
     billBanner.hidden = true;
+    billDueEl.hidden = true;
+    billDueEl.classList.remove("late");
     history.replaceState(null, "", location.pathname + location.search);
   }
 
@@ -550,6 +585,7 @@
   });
 
   backBtn.addEventListener("click", () => {
+    settledTotal = null;
     sendStep.hidden = true;
     confirmStep.hidden = false;
     dialog.setAttribute("aria-labelledby", "settle-title");
@@ -573,7 +609,8 @@
   closeBtn.addEventListener("click", () => dialog.close("settled"));
 
   dialog.addEventListener("close", () => {
-    if (dialog.returnValue === "settled" || settledTotal !== null) {
+    // only a finished tab clears. "Not yet" leaves the tab as it was.
+    if (dialog.returnValue === "settled") {
       state.lines = {};
       save();
       settledTotal = null;

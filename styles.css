@@ -935,6 +935,23 @@ button { font: inherit; color: inherit; }
 
 .bill-banner-link:hover { color: var(--accent); }
 
+.bill-banner-due {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.bill-banner-due[hidden] { display: none; }
+
+.bill-banner-due.late { color: #b3261e; }
+
+@media (prefers-color-scheme: dark) {
+  .bill-banner-due.late { color: #ff9b90; }
+}
+
 .share-url {
   width: 100%;
   margin-top: 8px;
