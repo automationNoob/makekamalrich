@@ -27,7 +27,6 @@
   const billName = document.getElementById("bill-name");
   const billTotalEl = document.getElementById("bill-total");
   const discountLine = document.getElementById("discount-line");
-  const discountRate = document.getElementById("discount-rate");
   const discountAmount = document.getElementById("discount-amount");
   const adminPanel = document.getElementById("admin-panel");
   const discountInput = document.getElementById("discount-input");
@@ -68,7 +67,7 @@
   const FLAT_FEE = 50;
 
   let state = { lines: {}, name: "", extras: [], discount: 0 };
-  const MAX_DISCOUNT = 90;
+  const MAX_DISCOUNT = 100000;
   let settledTotal = null;
   let billActive = false;
 
@@ -94,7 +93,7 @@
           });
         }
         if (typeof saved.name === "string") state.name = saved.name.slice(0, 40);
-        state.discount = clampPercent(saved.discount);
+        state.discount = clampDiscount(saved.discount);
       }
     } catch (err) {
       /* storage is optional */
@@ -109,8 +108,9 @@
     }
   }
 
-  function clampPercent(value) {
-    const num = Number(value);
+  // the discount is a dollar amount, typed in on the owner route
+  function clampDiscount(value) {
+    const num = typeof value === "string" ? Number(value.replace(/[$,\s]/g, "")) : Number(value);
     if (!Number.isFinite(num) || num <= 0) return 0;
     return Math.min(MAX_DISCOUNT, Math.round(num));
   }
@@ -125,9 +125,8 @@
       markup += item.price * state.lines[id];
       count += state.lines[id];
     });
-    const percent = clampPercent(state.discount);
-    const discount = Math.round((markup * percent) / 100);
-    return { markup, percent, discount, total: markup - discount, count };
+    const discount = Math.min(clampDiscount(state.discount), markup);
+    return { markup, discount, total: markup - discount, count };
   }
 
   function isAdminRoute() {
@@ -179,7 +178,11 @@
       "Settling with: " + (ways.length ? ways.join(", ") : "not decided yet"),
     ];
     if (info.discount > 0) {
-      body.splice(1, 0, "List price " + money(info.markup) + ", discount " + info.percent + "% (\u2212" + money(info.discount) + ")");
+      body.splice(
+        1,
+        0,
+        "List price " + money(info.markup) + ", discount (\u2212" + money(info.discount) + ")"
+      );
     }
     const mailBody = body.join("\n");
     sendLink.href =
@@ -229,7 +232,7 @@
   }
 
   function render() {
-    const { total, count, discount, percent } = totals();
+    const { total, count, discount } = totals();
     const admin = isAdminRoute();
 
     rows.forEach((row) => {
@@ -294,7 +297,6 @@
     barTotal.textContent = money(total);
     bar.hidden = total === 0;
     discountLine.hidden = !(count > 0 && discount > 0);
-    discountRate.textContent = percent + "%";
     discountAmount.textContent = "\u2212" + money(discount);
     adminPanel.hidden = !admin;
     shareBtn.hidden = count === 0 || !admin;
@@ -387,8 +389,8 @@
   function encodeBill() {
     const extras = state.extras.filter((extra) => state.lines[extra.id]);
     const payload = { n: state.name.trim(), l: state.lines, x: extras };
-    const percent = clampPercent(state.discount);
-    if (percent > 0) payload.d = percent;
+    const off = clampDiscount(state.discount);
+    if (off > 0) payload.d = off;
     const json = JSON.stringify(payload);
     let binary = "";
     new TextEncoder().encode(json).forEach((byte) => {
@@ -435,7 +437,7 @@
 
     state.lines = lines;
     state.name = typeof bill.n === "string" ? bill.n.slice(0, 40) : "";
-    state.discount = clampPercent(bill.d);
+    state.discount = clampDiscount(bill.d);
     billedEl.value = state.name;
     discountInput.value = state.discount > 0 ? String(state.discount) : "";
     save();
@@ -457,7 +459,7 @@
   }
 
   discountInput.addEventListener("input", () => {
-    state.discount = clampPercent(discountInput.value);
+    state.discount = clampDiscount(discountInput.value);
     save();
     render();
   });
