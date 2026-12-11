@@ -130,12 +130,19 @@
       markup += item.price * state.lines[id];
       count += state.lines[id];
     });
-    const discount = Math.min(clampDiscount(state.discount), markup);
+    // the discount belongs to the owner route and to a bill that was sent,
+    // never to a tab someone is building on the home page
+    const asked = discountActive() ? clampDiscount(state.discount) : 0;
+    const discount = Math.min(asked, markup);
     return { markup, discount, total: markup - discount, count };
   }
 
   function isAdminRoute() {
     return /^#admin/i.test(location.hash);
+  }
+
+  function discountActive() {
+    return billActive || isAdminRoute();
   }
 
   function removeLine(id) {
