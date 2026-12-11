@@ -481,6 +481,60 @@ button { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 
+/* the discount is set on the owner route only, then travels in the bill link */
+.line[hidden] { display: none; }
+
+.line-discount { border-bottom: 0; padding-top: 4px; }
+
+.line-discount .line-name,
+.line-discount .line-qty { color: var(--ink-2); }
+
+.line-discount .line-total { color: var(--accent); }
+
+.admin-panel {
+  margin: 4px 0 10px;
+  padding: 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-control);
+  background: var(--hover);
+}
+
+.admin-panel[hidden] { display: none; }
+
+.admin-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.discount-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.discount-input {
+  width: 84px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.discount-unit {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.admin-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
 .line-remove {
   flex: 0 0 auto;
   align-self: center;

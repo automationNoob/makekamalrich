@@ -26,6 +26,11 @@
   const billBanner = document.getElementById("bill-banner");
   const billName = document.getElementById("bill-name");
   const billTotalEl = document.getElementById("bill-total");
+  const discountLine = document.getElementById("discount-line");
+  const discountRate = document.getElementById("discount-rate");
+  const discountAmount = document.getElementById("discount-amount");
+  const adminPanel = document.getElementById("admin-panel");
+  const discountInput = document.getElementById("discount-input");
 
   const dialog = document.getElementById("settle-dialog");
   const confirmStep = document.getElementById("sheet-confirm");
@@ -62,7 +67,8 @@
 
   const FLAT_FEE = 50;
 
-  let state = { lines: {}, name: "", extras: [] };
+  let state = { lines: {}, name: "", extras: [], discount: 0 };
+  const MAX_DISCOUNT = 90;
   let settledTotal = null;
   let billActive = false;
 
@@ -88,6 +94,7 @@
           });
         }
         if (typeof saved.name === "string") state.name = saved.name.slice(0, 40);
+        state.discount = clampPercent(saved.discount);
       }
     } catch (err) {
       /* storage is optional */
@@ -102,16 +109,29 @@
     }
   }
 
+  function clampPercent(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num) || num <= 0) return 0;
+    return Math.min(MAX_DISCOUNT, Math.round(num));
+  }
+
+  // markup is the list price, total is what is owed after the discount
   function totals() {
-    let total = 0;
+    let markup = 0;
     let count = 0;
     Object.keys(state.lines).forEach((id) => {
       const item = items.get(id);
       if (!item) return;
-      total += item.price * state.lines[id];
+      markup += item.price * state.lines[id];
       count += state.lines[id];
     });
-    return { total, count };
+    const percent = clampPercent(state.discount);
+    const discount = Math.round((markup * percent) / 100);
+    return { markup, percent, discount, total: markup - discount, count };
+  }
+
+  function isAdminRoute() {
+    return /^#admin/i.test(location.hash);
   }
 
   function removeLine(id) {
@@ -152,15 +172,20 @@
 
   function setSendLink(total) {
     const ways = chosenWays();
+    const info = totals();
     const body = [
       "Work tab total: " + money(total),
       "Billed to: " + (state.name.trim() || "unnamed"),
       "Settling with: " + (ways.length ? ways.join(", ") : "not decided yet"),
-    ].join("\n");
+    ];
+    if (info.discount > 0) {
+      body.splice(1, 0, "List price " + money(info.markup) + ", discount " + info.percent + "% (\u2212" + money(info.discount) + ")");
+    }
+    const mailBody = body.join("\n");
     sendLink.href =
       "mailto:" + EMAIL +
       "?subject=" + encodeURIComponent("Kamal's work tab") +
-      "&body=" + encodeURIComponent(body);
+      "&body=" + encodeURIComponent(mailBody);
   }
 
   function renderPayLinks() {
@@ -204,7 +229,8 @@
   }
 
   function render() {
-    const { total, count } = totals();
+    const { total, count, discount, percent } = totals();
+    const admin = isAdminRoute();
 
     rows.forEach((row) => {
       const qty = state.lines[row.dataset.item] || 0;
@@ -267,7 +293,11 @@
     clearBtn.hidden = count === 0;
     barTotal.textContent = money(total);
     bar.hidden = total === 0;
-    shareBtn.hidden = count === 0;
+    discountLine.hidden = !(count > 0 && discount > 0);
+    discountRate.textContent = percent + "%";
+    discountAmount.textContent = "\u2212" + money(discount);
+    adminPanel.hidden = !admin;
+    shareBtn.hidden = count === 0 || !admin;
     if (billActive) billTotalEl.textContent = money(total);
 
     if (dialog.open) updateSheet();
@@ -356,7 +386,10 @@
 
   function encodeBill() {
     const extras = state.extras.filter((extra) => state.lines[extra.id]);
-    const json = JSON.stringify({ n: state.name.trim(), l: state.lines, x: extras });
+    const payload = { n: state.name.trim(), l: state.lines, x: extras };
+    const percent = clampPercent(state.discount);
+    if (percent > 0) payload.d = percent;
+    const json = JSON.stringify(payload);
     let binary = "";
     new TextEncoder().encode(json).forEach((byte) => {
       binary += String.fromCharCode(byte);
@@ -402,7 +435,9 @@
 
     state.lines = lines;
     state.name = typeof bill.n === "string" ? bill.n.slice(0, 40) : "";
+    state.discount = clampPercent(bill.d);
     billedEl.value = state.name;
+    discountInput.value = state.discount > 0 ? String(state.discount) : "";
     save();
 
     billActive = true;
@@ -420,6 +455,18 @@
     billBanner.hidden = true;
     history.replaceState(null, "", location.pathname + location.search);
   }
+
+  discountInput.addEventListener("input", () => {
+    state.discount = clampPercent(discountInput.value);
+    save();
+    render();
+  });
+
+  discountInput.addEventListener("blur", () => {
+    discountInput.value = state.discount > 0 ? String(state.discount) : "";
+  });
+
+  window.addEventListener("hashchange", render);
 
   shareBtn.addEventListener("click", async () => {
     const link = location.origin + location.pathname + "#bill=" + encodeBill();
@@ -510,6 +557,7 @@
   });
 
   load();
+  discountInput.value = state.discount > 0 ? String(state.discount) : "";
   openBillFromUrl();
   render();
 })();

@@ -12,7 +12,7 @@
 <meta property="og:description" content="Every interruption now has a listed rate. Pick what you did. The tab adds up.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2319613f'/%3E%3Cpath d='M10 8h12v16l-3-2.2-3 2.2-3-2.2L10 24z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <div class="wrap">
@@ -846,6 +846,12 @@
 
         <ul class="lines" id="tab-lines"></ul>
 
+        <div class="line line-discount" id="discount-line" hidden>
+          <span class="line-name">Discount</span>
+          <span class="line-qty" id="discount-rate">0%</span>
+          <span class="line-total" id="discount-amount">$0</span>
+        </div>
+
         <p class="empty" id="tab-empty">Nothing on the tab yet<span class="empty-hint">Pick a line from the list</span></p>
 
         <div class="total-row">
@@ -855,7 +861,15 @@
 
         <div class="tab-actions">
           <button class="btn btn-primary btn-block" type="button" id="settle-open" disabled>Settle tab</button>
-          <button class="btn btn-quiet btn-block" type="button" id="share-tab">Share this tab</button>
+          <div class="admin-panel" id="admin-panel" hidden>
+            <label class="admin-label" for="discount-input">Discount</label>
+            <div class="discount-field">
+              <input class="billed-input discount-input" id="discount-input" type="number" inputmode="numeric" min="0" max="90" step="1" placeholder="0" aria-describedby="discount-hint">
+              <span class="discount-unit" aria-hidden="true">%</span>
+            </div>
+            <p class="admin-hint" id="discount-hint">Taken off the total before you share. The link you send carries it.</p>
+          </div>
+          <button class="btn btn-quiet btn-block" type="button" id="share-tab" hidden>Share this tab</button>
           <input class="share-url" id="share-url" type="text" readonly hidden aria-label="Bill link">
           <button class="btn btn-quiet btn-block" type="button" id="clear-tab">Clear tab</button>
         </div>
@@ -930,6 +944,6 @@
   </div>
 </dialog>
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
