@@ -2,6 +2,14 @@
   "use strict";
 
   const STORE_KEY = "kamal-work-tab-v1";
+  const LEDGER_KEY = "kamal-bills-sent-v1";
+  const ADMIN_KEY = "kamal-owner-ok-v1";
+  // sha256 of "kamal2026", the owner passphrase. To change it, run
+  //   printf 'new words here' | shasum -a 256
+  // and paste the result below. A static page cannot hide this fully,
+  // so treat it as a speed bump, not a lock on a door.
+  const ADMIN_HASH = "3ec7ae5cf5e19c67d7b3e43a869a01465135f01f86685f6eaa168fccf9fbc321";
+  const EXPIRY_DEFAULT = 60;
   const money = (n) => "$" + n.toLocaleString("en-US");
 
   const rows = Array.from(document.querySelectorAll(".row[data-item]"));
@@ -34,6 +42,27 @@
   const discountInput = document.getElementById("discount-input");
   const reasonInput = document.getElementById("discount-reason");
 
+  const billPaidEl = document.getElementById("bill-paid");
+  const billNoteEl = document.getElementById("bill-note");
+  const billPaidBtn = document.getElementById("bill-paid-btn");
+  const printBtn = document.getElementById("print-tab");
+  const printMeta = document.getElementById("print-meta");
+  const expiryInput = document.getElementById("expiry-input");
+  const adminLock = document.getElementById("admin-lock");
+  const adminPass = document.getElementById("admin-pass");
+  const adminUnlockBtn = document.getElementById("admin-unlock");
+  const adminLockNote = document.getElementById("admin-lock-note");
+  const ledgerEl = document.getElementById("ledger");
+  const ledgerList = document.getElementById("ledger-list");
+  const ledgerEmpty = document.getElementById("ledger-empty");
+  const toast = document.getElementById("toast");
+  const toastText = document.getElementById("toast-text");
+  const toastUndo = document.getElementById("toast-undo");
+
+  const PAGE_DESC_META = document.querySelector('meta[name="description"]');
+  const PAGE_TITLE = document.title;
+  const PAGE_DESC = PAGE_DESC_META ? PAGE_DESC_META.content : "";
+
   const dialog = document.getElementById("settle-dialog");
   const confirmStep = document.getElementById("sheet-confirm");
   const sendStep = document.getElementById("sheet-send");
@@ -64,8 +93,8 @@
         url: "https://www.amazon.com/Longhorn-Steakhouse-eGift-Card-Standard/dp/B0FMYLMDKB?crid=1LTY4UEE0MDE9&dib=eyJ2IjoiMSJ9.cYBzfwRxDb7GJN8ZDTzdIdsjfTK6eku0OW-rZfDOOsqvU_Va5WeRw0Z_IWJHkSZaKyoIBtu_XyzS9GKwb5kmVFDtWkgp2XjYEdKvVauC1DgB4e_0TGf74sUnUc7hi6Hxxnldg1wW7ZsAXIYtMzypbJazWo_R6H0csuKKjVyMVkkUrvodazs_t510W82KRX1ZpCod-1qSgeiX7OztpMK4Rhg4zxYs7_8G_XxV9nfAdhnWl2OaUUfDbsiVv34tf5lnXJ_7uMQfaLLa3PU52x1ZaAvoY9-tjGy9lLiNVMfmcV8.QVm8CSgO8sDPliqZMe2UqgYUJCElcjMU5k_gvwO4Ka0&dib_tag=se&keywords=longhorn&qid=1796945704&sprefix=longhorn%2Caps%2C201&sr=8-8",
       },
       {
-        label: "A5 Wagyu ribeye on Amazon",
-        url: "https://www.amazon.com/s?k=a5+wagyu+ribeye",
+        label: "A5 Wagyu ribeye, 12 oz, on Amazon",
+        url: "https://www.amazon.com/dp/B0CD1GZQ83",
       },
     ],
     "Hard cash": [
@@ -80,11 +109,22 @@
 
   const FLAT_FEE = 50;
 
-  let state = { lines: {}, name: "", extras: [], discount: 0, discountReason: "" };
+  let state = {
+    lines: {},
+    name: "",
+    extras: [],
+    discount: 0,
+    discountReason: "",
+    expires: EXPIRY_DEFAULT,
+  };
   const MAX_DISCOUNT = 100000;
   let settledTotal = null;
   let billActive = false;
   let billDue = 0;
+  let billPaid = false;
+  let billExpires = 0;
+  let undoId = "";
+  let undoTimer = 0;
   const DUE_DAYS = 14;
   const DAY_MS = 86400000;
 
@@ -114,6 +154,7 @@
         if (typeof saved.discountReason === "string") {
           state.discountReason = saved.discountReason.slice(0, 60);
         }
+        if (saved.expires !== undefined) state.expires = clampDays(saved.expires);
       }
     } catch (err) {
       /* storage is optional */
@@ -156,8 +197,46 @@
     return /^#admin/i.test(location.hash);
   }
 
+  function ownerUnlocked() {
+    try {
+      return sessionStorage.getItem(ADMIN_KEY) === "1";
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function setOwnerUnlocked() {
+    try {
+      sessionStorage.setItem(ADMIN_KEY, "1");
+    } catch (err) {
+      /* storage is optional */
+    }
+  }
+
+  async function hashText(text) {
+    if (!(window.crypto && crypto.subtle)) return "";
+    const bytes = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(buf))
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  // the discount belongs to an unlocked owner route and to a sent bill
   function discountActive() {
-    return billActive || isAdminRoute();
+    return billActive || (isAdminRoute() && ownerUnlocked());
+  }
+
+  // an expiry of 0 means the link keeps working
+  function clampDays(value) {
+    const num = Number(String(value === null || value === undefined ? "" : value).replace(/[^\d]/g, ""));
+    if (!Number.isFinite(num) || num <= 0) return 0;
+    return Math.min(365, Math.round(num));
+  }
+
+  function isExpired() {
+    if (!billActive || !billExpires) return false;
+    return Date.now() > billDue + billExpires * DAY_MS;
   }
 
   // a bill is due two weeks after the moment it was shared
@@ -179,11 +258,40 @@
   }
 
   function showDue() {
-    const text = dueText();
+    let text = billPaid ? "" : dueText();
+    let late = false;
+    if (!billPaid && isExpired()) {
+      const end = billDue + billExpires * DAY_MS;
+      const date = new Date(end).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+      text = "This tab expired on " + date;
+      late = true;
+    } else if (!billPaid) {
+      late = Boolean(billDue) && Date.now() > billDue + DUE_DAYS * DAY_MS;
+    }
     billDueEl.textContent = text;
     billDueEl.hidden = !text;
-    const due = billDue + DUE_DAYS * DAY_MS;
-    billDueEl.classList.toggle("late", Boolean(billDue) && Date.now() > due);
+    billDueEl.classList.toggle("late", late);
+    billPaidEl.hidden = !(billActive && billPaid);
+    billNoteEl.hidden = !billActive;
+    billPaidBtn.hidden = !billActive;
+    billPaidBtn.textContent = billPaid ? "Undo paid" : "Mark as paid";
+  }
+
+  // the browser shows the bill's own title and text. A link preview
+  // from Slack does not run this code, so the picture stays the same.
+  function updateBillPreview() {
+    const who = state.name.trim();
+    const total = money(totals().total);
+    document.title = "Your tab, " + (who || "unpaid") + " \u2014 Kamal\u2019s work tab";
+    if (PAGE_DESC_META) {
+      PAGE_DESC_META.content = who
+        ? "A tab for " + who + " \u2014 " + total + ". Bourbon, steak dinner or cash."
+        : "A tab from Kamal. Bourbon, steak dinner or cash.";
+    }
   }
 
   function removeLine(id) {
@@ -194,6 +302,36 @@
     } else {
       state.lines[id] = qty - 1;
     }
+  }
+
+  function showUndo(id) {
+    const item = items.get(id);
+    if (!item) return;
+    undoId = id;
+    toastText.textContent = "Removed " + item.name;
+    toast.hidden = false;
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(hideUndo, 6000);
+  }
+
+  function hideUndo() {
+    toast.hidden = true;
+    undoId = "";
+    clearTimeout(undoTimer);
+  }
+
+  function undoRemove() {
+    if (!undoId) return;
+    const id = undoId;
+    const item = items.get(id);
+    if (!item) return;
+    if (id.indexOf("x-") === 0 && !state.extras.some((extra) => extra.id === id)) {
+      state.extras.push({ id, name: item.name });
+    }
+    state.lines[id] = (state.lines[id] || 0) + 1;
+    save();
+    hideUndo();
+    render();
   }
 
   function registerExtra(id, name) {
@@ -244,6 +382,120 @@
       "mailto:" + EMAIL +
       "?subject=" + encodeURIComponent("Kamal's work tab") +
       "&body=" + encodeURIComponent(mailBody);
+  }
+
+  function billLink(code) {
+    return location.origin + location.pathname + "#bill=" + code;
+  }
+
+  function readLedger() {
+    try {
+      const raw = localStorage.getItem(LEDGER_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list.filter((entry) => entry && typeof entry.code === "string") : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function writeLedger(list) {
+    try {
+      localStorage.setItem(LEDGER_KEY, JSON.stringify(list.slice(0, 40)));
+    } catch (err) {
+      /* storage is optional */
+    }
+  }
+
+  function addBillToLedger(code) {
+    const list = readLedger().filter((entry) => entry.code !== code);
+    list.unshift({ code, name: state.name.trim(), total: totals().total, t: Date.now(), paid: false });
+    writeLedger(list);
+    renderLedger();
+  }
+
+  function renderLedger() {
+    const list = readLedger();
+    ledgerList.textContent = "";
+    ledgerEmpty.hidden = list.length > 0;
+    list.forEach((entry) => {
+      const li = document.createElement("li");
+      li.className = "ledger-item" + (entry.paid ? " is-paid" : "");
+
+      const who = document.createElement("span");
+      who.className = "ledger-who";
+      const name = document.createElement("span");
+      name.className = "ledger-name";
+      name.textContent = entry.name || "no one in particular";
+      const meta = document.createElement("span");
+      meta.className = "ledger-meta";
+      const when = new Date(Number(entry.t) || Date.now()).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      });
+      meta.textContent = money(Number(entry.total) || 0) + " \u00b7 " + when;
+      who.append(name, meta);
+
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "ledger-copy";
+      copy.textContent = "Copy";
+      copy.setAttribute("aria-label", "Copy the link for " + (entry.name || "this bill"));
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(billLink(entry.code));
+          copy.textContent = "Copied";
+        } catch (err) {
+          copy.textContent = "No copy";
+        }
+        setTimeout(() => {
+          copy.textContent = "Copy";
+        }, 1800);
+      });
+
+      const paidBtn = document.createElement("button");
+      paidBtn.type = "button";
+      paidBtn.className = "ledger-paid";
+      paidBtn.textContent = entry.paid ? "Unpay" : "Paid";
+      paidBtn.setAttribute("aria-label", "Mark this bill paid or unpaid in your own list");
+      paidBtn.addEventListener("click", () => {
+        writeLedger(
+          readLedger().map((row) =>
+            row.code === entry.code ? Object.assign({}, row, { paid: !row.paid }) : row
+          )
+        );
+        renderLedger();
+      });
+
+      const drop = document.createElement("button");
+      drop.type = "button";
+      drop.className = "ledger-drop";
+      drop.textContent = "\u00d7";
+      drop.setAttribute("aria-label", "Remove this bill from your list");
+      drop.addEventListener("click", () => {
+        writeLedger(readLedger().filter((row) => row.code !== entry.code));
+        renderLedger();
+      });
+
+      li.append(who, copy, paidBtn, drop);
+      ledgerList.append(li);
+    });
+  }
+
+  async function tryUnlock() {
+    const hash = await hashText(adminPass.value.trim());
+    if (hash && hash === ADMIN_HASH) {
+      setOwnerUnlocked();
+      adminPass.value = "";
+      adminLockNote.textContent = "Unlocked for this browser tab.";
+      adminLockNote.classList.remove("bad");
+      render();
+      return;
+    }
+    adminLockNote.textContent = hash
+      ? "Wrong passphrase."
+      : "This browser cannot check the passphrase here. Use the https address.";
+    adminLockNote.classList.add("bad");
+    adminPass.select();
   }
 
   function renderPayLinks() {
@@ -338,7 +590,7 @@
         removeLine(id);
         save();
         render();
-        remove.focus({ preventScroll: true });
+        showUndo(id);
       });
 
       li.append(name, qtyEl, lineTotal, remove);
@@ -356,9 +608,19 @@
     const reason = state.discountReason.trim();
     discountLabel.textContent = reason ? "Discount \u2014 " + reason : "Discount";
     discountAmount.textContent = "\u2212" + money(discount);
-    adminPanel.hidden = !admin;
-    shareBtn.hidden = count === 0 || !admin;
-    if (billActive) billTotalEl.textContent = money(total);
+    const owner = admin && ownerUnlocked();
+    adminPanel.hidden = !owner;
+    adminLock.hidden = !admin || owner;
+    ledgerEl.hidden = !owner;
+    shareBtn.hidden = count === 0 || !owner;
+    printBtn.hidden = count === 0;
+    settleBtn.disabled = total === 0 || (billActive && (billPaid || isExpired()));
+    billedEl.readOnly = billActive;
+    if (billActive) {
+      billTotalEl.textContent = money(total);
+      showDue();
+      updateBillPreview();
+    }
 
     if (dialog.open) updateSheet();
   }
@@ -374,7 +636,7 @@
 
   function openSheet() {
     const { total } = totals();
-    if (total === 0) return;
+    if (total === 0 || billPaid || isExpired()) return;
     settledTotal = null;
     confirmStep.hidden = false;
     sendStep.hidden = true;
@@ -444,15 +706,18 @@
     if (empty) fallbackTerm.textContent = searchEl.value.trim();
   }
 
-  function encodeBill() {
+  function encodeBill(sharedAt, paid, days) {
     const extras = state.extras.filter((extra) => state.lines[extra.id]);
-    const payload = { n: state.name.trim(), l: state.lines, x: extras, t: Date.now() };
+    const payload = { n: state.name.trim(), l: state.lines, x: extras, t: sharedAt || Date.now() };
     const off = clampDiscount(state.discount);
     if (off > 0) {
       payload.d = off;
       const why = state.discountReason.trim();
       if (why) payload.r = why;
     }
+    const span = clampDays(days === undefined ? state.expires : days);
+    if (span > 0) payload.e = span;
+    if (paid) payload.p = 1;
     const json = JSON.stringify(payload);
     let binary = "";
     new TextEncoder().encode(json).forEach((byte) => {
@@ -500,6 +765,8 @@
     state.lines = lines;
     state.name = typeof bill.n === "string" ? bill.n.slice(0, 40) : "";
     billDue = Number(bill.t) || 0;
+    billExpires = bill.e === undefined ? EXPIRY_DEFAULT : clampDays(bill.e);
+    billPaid = bill.p === 1 || bill.p === "1" || bill.p === true;
     state.discount = clampDiscount(bill.d);
     state.discountReason = typeof bill.r === "string" ? bill.r.slice(0, 60) : "";
     billedEl.value = state.name;
@@ -512,7 +779,7 @@
     billBanner.hidden = false;
     billName.textContent = state.name.trim() || "you";
     showDue();
-    document.title = "Your tab, " + (state.name.trim() || "unpaid") + " — Kamal’s work tab";
+    updateBillPreview();
     return true;
   }
 
@@ -520,10 +787,18 @@
     if (!billActive) return;
     billActive = false;
     billDue = 0;
+    billPaid = false;
+    billExpires = 0;
     delete document.body.dataset.bill;
     billBanner.hidden = true;
     billDueEl.hidden = true;
     billDueEl.classList.remove("late");
+    billPaidEl.hidden = true;
+    billNoteEl.hidden = true;
+    billPaidBtn.hidden = true;
+    billedEl.readOnly = false;
+    document.title = PAGE_TITLE;
+    if (PAGE_DESC_META) PAGE_DESC_META.content = PAGE_DESC;
     history.replaceState(null, "", location.pathname + location.search);
   }
 
@@ -543,10 +818,63 @@
     render();
   });
 
+  expiryInput.addEventListener("input", () => {
+    state.expires = clampDays(expiryInput.value);
+    save();
+    render();
+  });
+
+  expiryInput.addEventListener("blur", () => {
+    expiryInput.value = state.expires ? String(state.expires) : "0";
+  });
+
+  adminUnlockBtn.addEventListener("click", tryUnlock);
+
+  adminPass.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      tryUnlock();
+    }
+  });
+
+  // paid or unpaid sits in the link itself, so the due line stops nagging
+  billPaidBtn.addEventListener("click", () => {
+    if (!billActive) return;
+    const before = encodeBill(billDue, billPaid, billExpires);
+    billPaid = !billPaid;
+    const after = encodeBill(billDue, billPaid, billExpires);
+    history.replaceState(null, "", location.pathname + location.search + "#bill=" + after);
+    const list = readLedger();
+    if (list.some((entry) => entry.code === before)) {
+      writeLedger(
+        list.map((entry) =>
+          entry.code === before ? Object.assign({}, entry, { code: after, paid: billPaid }) : entry
+        )
+      );
+      renderLedger();
+    }
+    showDue();
+    render();
+  });
+
+  printBtn.addEventListener("click", () => {
+    const when = new Date().toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    printMeta.textContent = "Kamal\u2019s work tab \u00b7 " + billedName() + " \u00b7 " + when;
+    window.print();
+  });
+
+  toastUndo.addEventListener("click", undoRemove);
+
   window.addEventListener("hashchange", render);
 
   shareBtn.addEventListener("click", async () => {
-    const link = location.origin + location.pathname + "#bill=" + encodeBill();
+    const code = encodeBill(Date.now(), false);
+    const link = billLink(code);
+    addBillToLedger(code);
     shareUrl.hidden = true;
     try {
       await navigator.clipboard.writeText(link);
@@ -638,6 +966,8 @@
   load();
   discountInput.value = state.discount > 0 ? String(state.discount) : "";
   reasonInput.value = state.discountReason;
+  expiryInput.value = state.expires ? String(state.expires) : "0";
   openBillFromUrl();
+  renderLedger();
   render();
 })();

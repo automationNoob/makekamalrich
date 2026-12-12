@@ -11,8 +11,18 @@
 <meta property="og:title" content="Kamal’s work tab">
 <meta property="og:description" content="Every interruption now has a listed rate. Pick what you did. The tab adds up.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://makekamalrich.kbasnet.com/">
+<meta property="og:site_name" content="Kamal’s work tab">
+<meta property="og:image" content="https://makekamalrich.kbasnet.com/pay.jpg">
+<meta property="og:image:width" content="1248">
+<meta property="og:image:height" content="832">
+<meta property="og:image:alt" content="A glass of bourbon, a plate with a steak, and a stack of cash">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kamal’s work tab">
+<meta name="twitter:description" content="Every interruption now has a listed rate. Pick what you did. The tab adds up.">
+<meta name="twitter:image" content="https://makekamalrich.kbasnet.com/pay.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2319613f'/%3E%3Cpath d='M10 8h12v16l-3-2.2-3 2.2-3-2.2L10 24z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <div class="wrap">
@@ -28,7 +38,12 @@
       <p class="bill-banner-text">Kamal made this tab for <strong id="bill-name">you</strong>.</p>
       <p class="bill-banner-total" id="bill-total">$0</p>
       <p class="bill-banner-due" id="bill-due" hidden></p>
+      <p class="bill-paid" id="bill-paid" hidden>Paid</p>
       <a class="bill-banner-link" href="./">See the full price list</a>
+      <p class="bill-banner-note" id="bill-note" hidden>This tab is fixed. The lines and the total stay as Kamal sent them.</p>
+      <div class="bill-banner-actions">
+        <button class="btn btn-quiet btn-small" type="button" id="bill-paid-btn" hidden>Mark as paid</button>
+      </div>
     </div>
 
     <div class="layout">
@@ -835,6 +850,8 @@
       </div>
 
       <aside class="tab" id="tab-card" aria-labelledby="tab-title">
+        <p class="print-only" id="print-meta">Kamal’s work tab</p>
+
         <div class="tab-head">
           <h2 id="tab-title">Your tab</h2>
           <span class="tab-count" id="tab-count">0 lines</span>
@@ -861,6 +878,12 @@
 
         <div class="tab-actions">
           <button class="btn btn-primary btn-block" type="button" id="settle-open" disabled>Settle tab</button>
+          <div class="admin-lock" id="admin-lock" hidden>
+            <label class="admin-label" for="admin-pass">Owner passphrase</label>
+            <input class="billed-input admin-pass" id="admin-pass" type="password" autocomplete="off" spellcheck="false" aria-describedby="admin-lock-note">
+            <button class="btn btn-quiet btn-small" type="button" id="admin-unlock">Unlock</button>
+            <p class="admin-hint" id="admin-lock-note">The discount, the expiry and the share button stay behind this.</p>
+          </div>
           <div class="admin-panel" id="admin-panel" hidden>
             <label class="admin-label" for="discount-input">Discount</label>
             <div class="discount-field">
@@ -869,12 +892,21 @@
             </div>
             <label class="admin-label admin-label-gap" for="discount-reason">Reason</label>
             <input class="billed-input" id="discount-reason" type="text" maxlength="60" placeholder="e.g. bulk order, good mood" autocomplete="off" spellcheck="false">
-            <p class="admin-hint" id="discount-hint">Taken off the total in dollars. The link you send carries both.</p>
+            <label class="admin-label admin-label-gap" for="expiry-input">Link expires (days)</label>
+            <input class="billed-input discount-input" id="expiry-input" type="text" inputmode="numeric" placeholder="60" autocomplete="off" spellcheck="false">
+            <p class="admin-hint" id="discount-hint">Taken off the total in dollars. The link you send carries the discount and the expiry. 0 means no expiry.</p>
           </div>
           <button class="btn btn-quiet btn-block" type="button" id="share-tab" hidden>Share this tab</button>
           <input class="share-url" id="share-url" type="text" readonly hidden aria-label="Bill link">
           <button class="btn btn-quiet btn-block" type="button" id="clear-tab">Clear tab</button>
+          <button class="btn btn-quiet btn-block" type="button" id="print-tab" hidden>Print receipt</button>
         </div>
+
+        <section class="ledger" id="ledger" hidden aria-labelledby="ledger-title">
+          <h3 class="ledger-title" id="ledger-title">Bills you sent</h3>
+          <ul class="ledger-list" id="ledger-list"></ul>
+          <p class="admin-hint" id="ledger-empty">No bills sent from this browser yet.</p>
+        </section>
       </aside>
 
     </div>
@@ -885,6 +917,11 @@
     <p class="foot-meta">Rates set by Kamal · reviewed yearly · never lowered</p>
   </footer>
 
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span class="toast-text" id="toast-text"></span>
+  <button class="toast-undo" type="button" id="toast-undo">Undo</button>
 </div>
 
 <div class="tab-bar" id="tab-bar" hidden>
@@ -946,6 +983,6 @@
   </div>
 </dialog>
 
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
